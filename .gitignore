@@ -1,0 +1,10 @@
+*.pte
+*.onnx
+*.onnx_data
+*.safetensors
+*.bin
+*.gguf
+weights/
+models/
+__pycache__/
+.venv/
