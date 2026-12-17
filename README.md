@@ -18,6 +18,52 @@ accuracy loss, model size, and CPU latency.
 | 3 | MobileMoE-S | Quantized MoE op; expert weight memory on device |
 | 4 | MobileLLM-R2 | Non-standard ops and the cost of imperfect partitioning |
 
+## Results
+
+ExecuTorch XNNPACK delegate coverage (delegated nodes / total nodes),
+measured 2026-12-16/17. Full records in `docs/experiments/`, raw data in
+`results/`.
+
+| Model | bf16 | 8da4w quantized | .pte size (8da4w) | ONNX export |
+|---|---|---|---|---|
+| Qwen3-0.6B (control) | 22.6% | **56.7%** | 407 MB | OK (fp32/int8 measured) |
+| MobileLLM-R1-950M | 22.86% | **56.13%** | 614 MB | Failed, both exporters |
+| MobileLLM-R2-2.5B | 30.36% | **62.34%** | 1.55 GB (516 subgraphs) | Failed, both exporters |
+| MobileMoE-S | — | Official INT4 QAT `.pte` reproduced **byte-identical** | 953 MB | Failed, both exporters |
+
+MobileMoE-S official `.pte` dissection: 204 XNNPACK subgraphs, but the
+heavy compute (141 INT4 linears, 20 `quantized_moe_ffn`) runs in portable
+torchao/llama custom kernels, not in the delegate.
+
+### Key findings
+
+1. **Quantization gates delegation, not just size.** In bf16, XNNPACK
+   delegates none of the matmuls (155/155 `aten_mm` fell back for R1);
+   after 8da4w quantization every linear is delegated and surrounding
+   elementwise ops get pulled in with them. Coverage roughly doubles on
+   every model measured.
+2. **Node-count coverage understates compute coverage.** The
+   non-delegated nodes are almost all zero-compute bookkeeping
+   (`getitem`, `view`, `slice`, asserts). FLOPs-weighted delegate
+   coverage (analytic estimate, decode, batch=1; the only material
+   non-delegated compute is `custom_sdpa` attention, itself an optimized
+   custom kernel) at context ≤1024 is **93.2% for R1 and 94.9% for R2**;
+   at context 2048 it is 87.3% / 90.3% as attention share grows.
+3. **ONNX failed on all three Mobile models, for exporter-tolerance
+   reasons**: complex-valued RoPE (`freqs_cis`) has no ONNX
+   decomposition (R1, R2), data-dependent MoE routing
+   (`if not mask.any():`) cannot be expressed in a static graph
+   (MobileMoE), and `aten::rms_norm` is unsupported at opset 18 (R2,
+   legacy exporter). ExecuTorch stays inside the PyTorch graph and
+   allows portable/custom-op fallback, so partial delegation still
+   produces a program. Qwen3, a standard architecture, exports fine on
+   both routes.
+4. **R2's deployment tax is fragmentation, not fallback**: 516 subgraphs
+   (gated residual + output gate + learnable scales cut the graph every
+   ~16 segments per layer), and ExecuTorch 1.6 silently drops the
+   embedding norm and logit soft cap — the exported program is not
+   bit-faithful to the reference model.
+
 ## Honesty notes
 
 - CPU numbers are measured locally (ExecuTorch XNNPACK vs. ONNX Runtime CPU EP).
@@ -38,4 +84,7 @@ accuracy loss, model size, and CPU latency.
 
 ## Status
 
-Phase 0+1 done for Qwen3-0.6B (ExecuTorch XNNPACK bf16 coverage 22.6%, 8da4w 56.7%, 407MB; ONNX fp32/int8 measured) and Qwen3-1.7B bf16 (22.59%, 3.44GB; 8da4w terminated unfinished). Phases 2-4 done 2026-12-17 with gated Mobile weights on a RunPod pod: MobileLLM-R1-950M ET bf16 22.86% / 8da4w 56.13% (614MB), MobileMoE-S official .pte dissected (204 XNNPACK subgraphs; heavy ops are portable torchao/llama custom kernels) and reproduced byte-identically from the official export script, MobileLLM-R2-2.5B ET bf16 30.36% / 8da4w 62.34% (514-516 subgraphs; embedding-norm/soft-cap gap in ET 1.6 noted). ONNX export failed for all three Mobile models under both the dynamo and legacy exporters (complex RoPE, data-dependent MoE routing, rms_norm) — failure modes recorded per phase. No on-device latency measured anywhere. See docs/experiments/.
+All phases measured; see **Results** above and `docs/experiments/` for
+per-phase records. Remaining gaps: no on-device latency anywhere,
+quantization accuracy loss unmeasured, Qwen3-1.7B 8da4w export
+terminated unfinished (bf16 done: 22.59%, 3.44 GB).
