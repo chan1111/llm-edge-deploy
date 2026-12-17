@@ -9,3 +9,5 @@ One file per phase. Each record separates:
 
 Planned: `phase0-qwen3-control.md`, `phase1-quantization.md`,
 `phase2-mobilellm-r1.md`, `phase3-mobilemoe.md`, `phase4-mobilellm-r2.md`.
+Phase 5 (LiteRT-LM + QNN + llama.cpp): `phase5-litert-qnn.md`,
+design in `../phase5-design.zh-TW.md`.

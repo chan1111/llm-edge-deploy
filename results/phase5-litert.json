@@ -1,0 +1,526 @@
+{
+ "host": {
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "cpu_count": 96,
+  "note": "RunPod host x86 CPU, benchmark threads=8; not phone numbers"
+ },
+ "versions": {
+  "ai-edge-litert": "2.4.1",
+  "litert-converter": "0.6.0",
+  "litert-lm": "0.20.1",
+  "litert-lm-api": "0.20.1",
+  "litert-lm-builder": "0.20.1",
+  "litert-quantizer": "0.12.0",
+  "litert-torch": "0.11.1",
+  "torch": "2.14.1",
+  "torchao": "0.18.0",
+  "transformers": "5.20.2"
+ },
+ "arms": [
+  {
+   "key": "qwen3-0_6b|none|self",
+   "model": "Qwen/Qwen3-0.6B",
+   "tag": "qwen3-0_6b",
+   "recipe": "none",
+   "kind": "self",
+   "source": null,
+   "status": "done",
+   "export_seconds": 614.7,
+   "export_how": "exported",
+   "artifact": "model.litertlm",
+   "file_bytes": 2392342528,
+   "benchmark": {
+    "rc": 0,
+    "wall_s": 146.9,
+    "raw_tail": "Benchmarking model: qwen3-0_6b-none (/work/out/qwen3-0_6b-none/model.litertlm)\nBackend                    : cpu\nNumber of tokens in prefill: 256\nNumber of tokens in decode : 128\nMax number of tokens       : 2048\nCache                      : no\nSpeculative decoding       : auto\nRunning warmup..\nRunning iteration 1 of 3..\nRunning iteration 2 of 3..\nRunning iteration 3 of 3..\n----- Results -----\nPrefill speed:        123.01 tokens/s\nDecode speed:         4.67 tokens/s\nInit time:            13.7849 s\nTime to first token:  2.3085 s\n/work/venvA/lib/python3.10/site-packages/litert_lm_cli/main.py:22: FutureWarning: litert-lm support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n  import litert_lm\n/work/venvA/lib/python3.10/site-packages/litert_lm_cli/model.py:33: FutureWarning: litert-lm-builder support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n  from litert_lm_builder import litertlm_peek\nWARNING: litert-lm-cli support for Python 3.10 and older is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n\tCommand being timed: \"/work/venvA/bin/litert-lm benchmark /work/out/qwen3-0_6b-none/model.litertlm --backend cpu --prefill-tokens 256 --decode-tokens 128 --runs 3 --max-num-tokens 2048 --cpu-thread-count 8 --cache no\"\n\tUser time (seconds): 740.25\n\tSystem time (seconds): 31.16\n\tPercent of CPU this job got: 525%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 2:26.90\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 10304296\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 286\n\tMinor (reclaiming a frame) page faults: 9178375\n\tVoluntary context switches: 216076\n\tInvoluntary context switches: 10855\n\tSwaps: 0\n\tFile system inputs: 101232\n\tFile system outputs: 0\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+    "prefill_tok_s": 123.01,
+    "decode_tok_s": 4.67,
+    "ttft_s": 2.3085,
+    "peak_rss_kb": 10304296.0
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache is a type of memory cache used to store frequently accessed keys and values, improving the speed of accessing data in a database or application.",
+    "Golden leaves fall,  \nSilent wind whispers,  \nTime turns to dust.",
+    "17 + 25 = 42",
+    "朝好。",
+    "Three primary colors are **red, blue, and yellow**.",
+    "Romeo and Juliet is a play written by **William Shakespeare**. It was first performed in 1595 and is one of his most famous",
+    "One tip for saving battery on a phone is to avoid using it when it's completely dark or in a low-light environment. This helps reduce the phone's power"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "7/8",
+    "mean_word_prefix_ratio": 0.946
+   }
+  },
+  {
+   "key": "qwen3-0_6b|dynamic_wi8_afp32|self",
+   "model": "Qwen/Qwen3-0.6B",
+   "tag": "qwen3-0_6b",
+   "recipe": "dynamic_wi8_afp32",
+   "kind": "self",
+   "source": null,
+   "status": "done",
+   "export_seconds": 606.4,
+   "export_how": "exported",
+   "artifact": "model.litertlm",
+   "file_bytes": 622100480,
+   "benchmark": {
+    "rc": 0,
+    "wall_s": 68.7,
+    "raw_tail": "Benchmarking model: qwen3-0_6b-dynamic_wi8_afp32 (/work/out/qwen3-0_6b-dynamic_wi8_afp32/model.litertlm)\nBackend                    : cpu\nNumber of tokens in prefill: 256\nNumber of tokens in decode : 128\nMax number of tokens       : 2048\nCache                      : no\nSpeculative decoding       : auto\nRunning warmup..\nRunning iteration 1 of 3..\nRunning iteration 2 of 3..\nRunning iteration 3 of 3..\n----- Results -----\nPrefill speed:        131.14 tokens/s\nDecode speed:         9.63 tokens/s\nInit time:            3.1416 s\nTime to first token:  2.0909 s\n/work/venvA/lib/python3.10/site-packages/litert_lm_cli/main.py:22: FutureWarning: litert-lm support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n  import litert_lm\n/work/venvA/lib/python3.10/site-packages/litert_lm_cli/model.py:33: FutureWarning: litert-lm-builder support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n  from litert_lm_builder import litertlm_peek\nWARNING: litert-lm-cli support for Python 3.10 and older is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n\tCommand being timed: \"/work/venvA/bin/litert-lm benchmark /work/out/qwen3-0_6b-dynamic_wi8_afp32/model.litertlm --backend cpu --prefill-tokens 256 --decode-tokens 128 --runs 3 --max-num-tokens 2048 --cpu-thread-count 8 --cache no\"\n\tUser time (seconds): 367.56\n\tSystem time (seconds): 10.40\n\tPercent of CPU this job got: 550%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 1:08.66\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 3334396\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 317\n\tMinor (reclaiming a frame) page faults: 3390221\n\tVoluntary context switches: 73194\n\tInvoluntary context switches: 9137\n\tSwaps: 0\n\tFile system inputs: 105048\n\tFile system outputs: 0\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+    "prefill_tok_s": 131.14,
+    "decode_tok_s": 9.63,
+    "ttft_s": 2.0909,
+    "peak_rss_kb": 3334396.0
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache is a type of memory cache used to store frequently accessed data, such as keys and values in a key-value store, to reduce the time needed",
+    "Golden leaves fall,  \nA whisper in the wind,  \nTime turns to dust.",
+    "17 + 25 = 42.",
+    "良い朝好御！",
+    "Three primary colors are **red, blue, and yellow**.",
+    "Romeo and Juliet is a play written by **William Shakespeare**. It was first performed in 1595 and is one of the most famous",
+    "One tip for saving battery on a phone is to **turn off unnecessary features** like notifications, apps, and background music. This helps reduce power consumption and extends"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "2/8",
+    "mean_word_prefix_ratio": 0.605
+   }
+  },
+  {
+   "key": "qwen3-0_6b|dynamic_wi4b32_afp32|self",
+   "model": "Qwen/Qwen3-0.6B",
+   "tag": "qwen3-0_6b",
+   "recipe": "dynamic_wi4b32_afp32",
+   "kind": "self",
+   "source": null,
+   "status": "done",
+   "export_seconds": 662.8,
+   "export_how": "exported",
+   "artifact": "model.litertlm",
+   "file_bytes": 343670784,
+   "benchmark": {
+    "rc": 0,
+    "wall_s": 81.7,
+    "raw_tail": "Benchmarking model: qwen3-0_6b-dynamic_wi4b32_afp32 (/work/out/qwen3-0_6b-dynamic_wi4b32_afp32/model.litertlm)\nBackend                    : cpu\nNumber of tokens in prefill: 256\nNumber of tokens in decode : 128\nMax number of tokens       : 2048\nCache                      : no\nSpeculative decoding       : auto\nRunning warmup..\nRunning iteration 1 of 3..\nRunning iteration 2 of 3..\nRunning iteration 3 of 3..\n----- Results -----\nPrefill speed:        90.54 tokens/s\nDecode speed:         9.93 tokens/s\nInit time:            10.6297 s\nTime to first token:  2.9577 s\n/work/venvA/lib/python3.10/site-packages/litert_lm_cli/main.py:22: FutureWarning: litert-lm support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n  import litert_lm\n/work/venvA/lib/python3.10/site-packages/litert_lm_cli/model.py:33: FutureWarning: litert-lm-builder support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n  from litert_lm_builder import litertlm_peek\nWARNING: litert-lm-cli support for Python 3.10 and older is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n\tCommand being timed: \"/work/venvA/bin/litert-lm benchmark /work/out/qwen3-0_6b-dynamic_wi4b32_afp32/model.litertlm --backend cpu --prefill-tokens 256 --decode-tokens 128 --runs 3 --max-num-tokens 2048 --cpu-thread-count 8 --cache no\"\n\tUser time (seconds): 372.49\n\tSystem time (seconds): 10.40\n\tPercent of CPU this job got: 468%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 1:21.66\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 2280136\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 563\n\tMinor (reclaiming a frame) page faults: 2580294\n\tVoluntary context switches: 97162\n\tInvoluntary context switches: 12625\n\tSwaps: 0\n\tFile system inputs: 284432\n\tFile system outputs: 0\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+    "prefill_tok_s": 90.54,
+    "decode_tok_s": 9.93,
+    "ttft_s": 2.9577,
+    "peak_rss_kb": 2280136.0
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache is a type of memory cache used in computing systems to store and retrieve data efficiently, often in a way that minimizes the amount of data that",
+    "Autumn leaves fall like whispers,  \nGolden hues dance in the wind’s embrace,  \nAnd time turns to gold in the last light.",
+    "17 + 25 = 42. Show the answer only.",
+    "こんにちは、日本语で。",
+    "Three primary colors are **red, blue, and yellow**. These are the basic colors in the traditional color theory, often referred to as the **trinity",
+    "Romeo and Juliet is a play written by **William Shakespeare**. It is one of his most famous works, and it is considered one of the greatest",
+    "One tip for saving battery on a phone is to avoid using power-saving features when you're not in use, especially when you're in a high-performance mode."
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "1/8",
+    "mean_word_prefix_ratio": 0.512
+   }
+  },
+  {
+   "key": "qwen3-0_6b|weight_only_wi8_afp32|self",
+   "model": "Qwen/Qwen3-0.6B",
+   "tag": "qwen3-0_6b",
+   "recipe": "weight_only_wi8_afp32",
+   "kind": "self",
+   "source": null,
+   "status": "done",
+   "export_seconds": 529.1,
+   "export_how": "exported",
+   "artifact": "model.litertlm",
+   "file_bytes": 622246480,
+   "benchmark": {
+    "rc": 0,
+    "wall_s": 138.3,
+    "raw_tail": "Benchmarking model: qwen3-0_6b-weight_only_wi8_afp32 (/work/out/qwen3-0_6b-weight_only_wi8_afp32/model.litertlm)\nBackend                    : cpu\nNumber of tokens in prefill: 256\nNumber of tokens in decode : 128\nMax number of tokens       : 2048\nCache                      : no\nSpeculative decoding       : auto\nRunning warmup..\nRunning iteration 1 of 3..\nRunning iteration 2 of 3..\nRunning iteration 3 of 3..\n----- Results -----\nPrefill speed:        151.13 tokens/s\nDecode speed:         6.00 tokens/s\nInit time:            31.9607 s\nTime to first token:  1.8861 s\n/work/venvA/lib/python3.10/site-packages/litert_lm_cli/main.py:22: FutureWarning: litert-lm support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n  import litert_lm\n/work/venvA/lib/python3.10/site-packages/litert_lm_cli/model.py:33: FutureWarning: litert-lm-builder support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n  from litert_lm_builder import litertlm_peek\nWARNING: litert-lm-cli support for Python 3.10 and older is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n\tCommand being timed: \"/work/venvA/bin/litert-lm benchmark /work/out/qwen3-0_6b-weight_only_wi8_afp32/model.litertlm --backend cpu --prefill-tokens 256 --decode-tokens 128 --runs 3 --max-num-tokens 2048 --cpu-thread-count 8 --cache no\"\n\tUser time (seconds): 622.41\n\tSystem time (seconds): 35.52\n\tPercent of CPU this job got: 475%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 2:18.30\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 16901732\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 309\n\tMinor (reclaiming a frame) page faults: 10596365\n\tVoluntary context switches: 111024\n\tInvoluntary context switches: 6705\n\tSwaps: 0\n\tFile system inputs: 107104\n\tFile system outputs: 0\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+    "prefill_tok_s": 151.13,
+    "decode_tok_s": 6.0,
+    "ttft_s": 1.8861,
+    "peak_rss_kb": 16901732.0
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache is a type of memory cache used to store frequently accessed keys and values, improving the speed of accessing data in a database or application.",
+    "Golden leaves fall,  \nSilent wind whispers,  \nTime turns to dust.",
+    "17 + 25 = 42",
+    "良い朝！",
+    "Three primary colors are **red, blue, and yellow**.",
+    "Romeo and Juliet is a play written by **William Shakespeare**. It was first performed in 1595 and is one of his most famous",
+    "One tip for saving battery on a phone is to **turn off unnecessary apps and features** when not in use, especially during long sessions. This helps reduce power"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "6/8",
+    "mean_word_prefix_ratio": 0.795
+   }
+  },
+  {
+   "key": "minicpm5-1b|dynamic_wi8_afp32|self",
+   "model": "openbmb/MiniCPM5-1B",
+   "tag": "minicpm5-1b",
+   "recipe": "dynamic_wi8_afp32",
+   "kind": "self",
+   "source": null,
+   "status": "done",
+   "export_seconds": 0.0,
+   "export_how": "cached",
+   "artifact": "model.litertlm",
+   "file_bytes": 1108918272,
+   "benchmark": {
+    "rc": 0,
+    "wall_s": 72.3,
+    "raw_tail": "Benchmarking model: minicpm5-1b-dynamic_wi8_afp32 (/work/out/minicpm5-1b-dynamic_wi8_afp32/model.litertlm)\nBackend                    : cpu\nNumber of tokens in prefill: 256\nNumber of tokens in decode : 128\nMax number of tokens       : 2048\nCache                      : no\nSpeculative decoding       : auto\nRunning warmup..\nRunning iteration 1 of 3..\nRunning iteration 2 of 3..\nRunning iteration 3 of 3..\n----- Results -----\nPrefill speed:        115.17 tokens/s\nDecode speed:         9.78 tokens/s\nInit time:            8.4130 s\nTime to first token:  2.3382 s\n/work/venvA/lib/python3.10/site-packages/litert_lm_cli/main.py:22: FutureWarning: litert-lm support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n  import litert_lm\n/work/venvA/lib/python3.10/site-packages/litert_lm_cli/model.py:33: FutureWarning: litert-lm-builder support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n  from litert_lm_builder import litertlm_peek\nWARNING: litert-lm-cli support for Python 3.10 and older is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n\tCommand being timed: \"/work/venvA/bin/litert-lm benchmark /work/out/minicpm5-1b-dynamic_wi8_afp32/model.litertlm --backend cpu --prefill-tokens 256 --decode-tokens 128 --runs 3 --max-num-tokens 2048 --cpu-thread-count 8 --cache no\"\n\tUser time (seconds): 324.42\n\tSystem time (seconds): 13.61\n\tPercent of CPU this job got: 467%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 1:12.33\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 4595444\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 806\n\tMinor (reclaiming a frame) page faults: 3672097\n\tVoluntary context switches: 72328\n\tInvoluntary context switches: 12407\n\tSwaps: 0\n\tFile system inputs: 1901888\n\tFile system outputs: 0\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+    "prefill_tok_s": 115.17,
+    "decode_tok_s": 9.78,
+    "ttft_s": 2.3382,
+    "peak_rss_kb": 4595444.0
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache is a fast memory storage system that holds key-value pairs to allow for quick retrieval of data. It is commonly used in operating systems and applications to",
+    "The haiku about autumn leaves would be a brief and evocative piece of poetry that captures the essence of the season. Here is an example of a haiku that",
+    "42",
+    "「良い朝に」を日本語で訳すには、「良い朝に」という表現を日本語で表現する必要があります。",
+    "The three primary colors are **Red**, **Blue**, and **Green**.\n\nIn the context of light and color theory, these three colors cannot be created by",
+    "The play **\"Romeo and Juliet\"** was written by **William Shakespeare**.\n\nIt was likely written between 1591 and 1596, with",
+    "One tip for saving battery on a phone is to **avoid using the phone for non-essential tasks like browsing the web, streaming videos, or playing games**"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "1/8",
+    "mean_word_prefix_ratio": 0.22
+   }
+  },
+  {
+   "key": "minicpm5-1b|dynamic_wi4b32_afp32|self",
+   "model": "openbmb/MiniCPM5-1B",
+   "tag": "minicpm5-1b",
+   "recipe": "dynamic_wi4b32_afp32",
+   "kind": "self",
+   "source": null,
+   "status": "done",
+   "export_seconds": 0.0,
+   "export_how": "cached",
+   "artifact": "model.litertlm",
+   "file_bytes": 614285312,
+   "benchmark": {
+    "rc": 0,
+    "wall_s": 110.8,
+    "raw_tail": "Benchmarking model: minicpm5-1b-dynamic_wi4b32_afp32 (/work/out/minicpm5-1b-dynamic_wi4b32_afp32/model.litertlm)\nBackend                    : cpu\nNumber of tokens in prefill: 256\nNumber of tokens in decode : 128\nMax number of tokens       : 2048\nCache                      : no\nSpeculative decoding       : auto\nRunning warmup..\nRunning iteration 1 of 3..\nRunning iteration 2 of 3..\nRunning iteration 3 of 3..\n----- Results -----\nPrefill speed:        36.37 tokens/s\nDecode speed:         9.34 tokens/s\nInit time:            18.8465 s\nTime to first token:  7.2341 s\n/work/venvA/lib/python3.10/site-packages/litert_lm_cli/main.py:22: FutureWarning: litert-lm support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n  import litert_lm\n/work/venvA/lib/python3.10/site-packages/litert_lm_cli/model.py:33: FutureWarning: litert-lm-builder support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n  from litert_lm_builder import litertlm_peek\nWARNING: litert-lm-cli support for Python 3.10 and older is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n\tCommand being timed: \"/work/venvA/bin/litert-lm benchmark /work/out/minicpm5-1b-dynamic_wi4b32_afp32/model.litertlm --backend cpu --prefill-tokens 256 --decode-tokens 128 --runs 3 --max-num-tokens 2048 --cpu-thread-count 8 --cache no\"\n\tUser time (seconds): 279.48\n\tSystem time (seconds): 6.86\n\tPercent of CPU this job got: 258%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 1:50.76\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 2820500\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 472\n\tMinor (reclaiming a frame) page faults: 2245583\n\tVoluntary context switches: 34899\n\tInvoluntary context switches: 9030\n\tSwaps: 0\n\tFile system inputs: 988880\n\tFile system outputs: 0\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+    "prefill_tok_s": 36.37,
+    "decode_tok_s": 9.34,
+    "ttft_s": 7.2341,
+    "peak_rss_kb": 2820500.0
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A Kv cache is a small, low-cost storage device used by the CPU to store frequently used data or instructions so they can be retrieved quickly when the CPU",
+    "**Autumn Leaves**\n\nReducing the light,\nLeaves fall, a fiery hue,\nSending the world to rest.",
+    "17 + 25 = 42",
+    "「good morning」を「良い朝に」と訳すのが簡単です。\n\n「good morning」は、英語では「good morning」（good morning",
+    "Three primary colors are **Red, Blue, and Yellow**.\n\nThese colors are the foundational building blocks of the **RGB color model**, which is the most common",
+    "The play \"Romeo and Juliet\" was written by the author **William Shakespeare**.\n\nIt was published in **1599** and is considered one of Shakespeare",
+    "One tip for saving battery on a phone is to avoid using the phone for extended periods, especially when not in use, as this can drain the battery faster."
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "2/8",
+    "mean_word_prefix_ratio": 0.267
+   }
+  },
+  {
+   "key": "minicpm5-1b|weight_only_wi8_afp32|self",
+   "model": "openbmb/MiniCPM5-1B",
+   "tag": "minicpm5-1b",
+   "recipe": "weight_only_wi8_afp32",
+   "kind": "self",
+   "source": null,
+   "status": "done",
+   "export_seconds": 562.2,
+   "export_how": "exported",
+   "artifact": "model.litertlm",
+   "file_bytes": 1109234848,
+   "benchmark": {
+    "rc": 0,
+    "prefill_tok_s": 307.83,
+    "decode_tok_s": 21.33,
+    "ttft_s": 0.8786,
+    "peak_rss_kb": 24013348,
+    "host_note": "re-exported+benchmarked on pod3 Xeon Gold 6342 threads=8; pod2 benchmark OOM rc137"
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache is a fast memory storage system that holds key-value pairs to improve data retrieval speed. It allows for quick access to information without needing to search through",
+    "The haiku about autumn leaves would be a brief and evocative piece of poetry that captures the essence of the season. Here is an example of a haiku that",
+    "42",
+    "「良い朝に」を日本語で訳すには、「良い朝に」という表現を日本語で表す方法があります。具体的には、「良い",
+    "The three primary colors are **Red**, **Blue**, and **Green**.\n\nIn the context of light and color theory, these three colors are additive; they",
+    "The play **\"Romeo and Juliet\"** was written by the renowned English playwright and poet **William Shakespeare**.\n\nWritten between 1591 and 159",
+    "One tip for saving battery on a phone is to **avoid using the phone for non-essential tasks like browsing social media, streaming videos, or playing games**"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "1/8",
+    "mean_word_prefix_ratio": 0.224
+   }
+  },
+  {
+   "key": "qwen3_5-0_8b|dynamic_wi8_afp32 (per filename)|preconverted",
+   "model": "Qwen/Qwen3.5-0.8B",
+   "tag": "qwen3_5-0_8b",
+   "recipe": "dynamic_wi8_afp32 (per filename)",
+   "kind": "preconverted",
+   "source": "litert-community/Qwen3.5-0.8B/Qwen3.5-0.8B_dynamic_wi8_afp32.litertlm",
+   "status": "done",
+   "artifact": "Qwen3.5-0.8B_dynamic_wi8_afp32.litertlm",
+   "file_bytes": 790659072,
+   "benchmark": {
+    "rc": 0,
+    "wall_s": 44.9,
+    "raw_tail": "Benchmarking model: Qwen3.5-0.8B_dynamic_wi8_afp32.litertlm (/work/out/preconverted-qwen3_5-0_8b/Qwen3.5-0.8B_dynamic_wi8_afp32.litertlm)\nBackend                    : cpu\nNumber of tokens in prefill: 256\nNumber of tokens in decode : 128\nMax number of tokens       : 2048\nCache                      : no\nSpeculative decoding       : auto\nRunning warmup..\nRunning iteration 1 of 3..\nRunning iteration 2 of 3..\nRunning iteration 3 of 3..\n----- Results -----\nPrefill speed:        144.23 tokens/s\nDecode speed:         19.99 tokens/s\nInit time:            4.4259 s\nTime to first token:  1.8286 s\n/work/venvA/lib/python3.10/site-packages/litert_lm_cli/main.py:22: FutureWarning: litert-lm support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n  import litert_lm\n/work/venvA/lib/python3.10/site-packages/litert_lm_cli/model.py:33: FutureWarning: litert-lm-builder support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n  from litert_lm_builder import litertlm_peek\nWARNING: litert-lm-cli support for Python 3.10 and older is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n\tCommand being timed: \"/work/venvA/bin/litert-lm benchmark /work/out/preconverted-qwen3_5-0_8b/Qwen3.5-0.8B_dynamic_wi8_afp32.litertlm --backend cpu --prefill-tokens 256 --decode-tokens 128 --runs 3 --max-num-tokens 2048 --cpu-thread-count 8 --cache no\"\n\tUser time (seconds): 213.94\n\tSystem time (seconds): 5.74\n\tPercent of CPU this job got: 489%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:44.88\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 3824628\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 370\n\tMinor (reclaiming a frame) page faults: 1578724\n\tVoluntary context switches: 115612\n\tInvoluntary context switches: 1992\n\tSwaps: 0\n\tFile system inputs: 122680\n\tFile system outputs: 0\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+    "prefill_tok_s": 144.23,
+    "decode_tok_s": 19.99,
+    "ttft_s": 1.8286,
+    "peak_rss_kb": 3824628.0
+   },
+   "outputs": [
+    "Paris is the capital of France.",
+    "A KV cache is a memory structure that stores key-value pairs to improve the performance of data retrieval operations.",
+    "Golden drops fall,\nSoft wind blows,\nAutumn's quiet end.",
+    "42",
+    "お早いですね。",
+    "The three primary colors of light are:\n\n1.  **Red**\n2.  **Green**\n3.  **Blue**\n\nThese are",
+    "**Romeo and Juliet** was written by **William Shakespeare**.\n\nHe is widely considered one of the greatest writers in the history of the English language.",
+    "One effective tip is to **turn off Wi-Fi and Bluetooth** when you aren't actively using the phone, as these features drain battery power and can slow down"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "3/8",
+    "mean_word_prefix_ratio": 0.533
+   }
+  },
+  {
+   "key": "qwen3-0_6b-official|dynamic INT8 (per model card)|preconverted",
+   "model": "Qwen/Qwen3-0.6B",
+   "tag": "qwen3-0_6b-official",
+   "recipe": "dynamic INT8 (per model card)",
+   "kind": "preconverted",
+   "source": "litert-community/Qwen3-0.6B/Qwen3-0.6B.litertlm",
+   "status": "done",
+   "artifact": "Qwen3-0.6B.litertlm",
+   "file_bytes": 613722264,
+   "benchmark": {
+    "rc": 0,
+    "wall_s": 65.0,
+    "raw_tail": "Benchmarking model: Qwen3-0.6B.litertlm (/work/out/preconverted-qwen3-0_6b-official/Qwen3-0.6B.litertlm)\nBackend                    : cpu\nNumber of tokens in prefill: 256\nNumber of tokens in decode : 128\nMax number of tokens       : 2048\nCache                      : no\nSpeculative decoding       : auto\nRunning warmup..\nRunning iteration 1 of 3..\nRunning iteration 2 of 3..\nRunning iteration 3 of 3..\n----- Results -----\nPrefill speed:        129.18 tokens/s\nDecode speed:         10.28 tokens/s\nInit time:            3.1169 s\nTime to first token:  2.0971 s\n/work/venvA/lib/python3.10/site-packages/litert_lm_cli/main.py:22: FutureWarning: litert-lm support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n  import litert_lm\n/work/venvA/lib/python3.10/site-packages/litert_lm_cli/model.py:33: FutureWarning: litert-lm-builder support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n  from litert_lm_builder import litertlm_peek\nWARNING: litert-lm-cli support for Python 3.10 and older is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n\tCommand being timed: \"/work/venvA/bin/litert-lm benchmark /work/out/preconverted-qwen3-0_6b-official/Qwen3-0.6B.litertlm --backend cpu --prefill-tokens 256 --decode-tokens 128 --runs 3 --max-num-tokens 2048 --cpu-thread-count 8 --cache no\"\n\tUser time (seconds): 388.19\n\tSystem time (seconds): 16.42\n\tPercent of CPU this job got: 622%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 1:05.03\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 2876780\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 3964197\n\tVoluntary context switches: 118687\n\tInvoluntary context switches: 5054\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 0\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+    "prefill_tok_s": 129.18,
+    "decode_tok_s": 10.28,
+    "ttft_s": 2.0971,
+    "peak_rss_kb": 2876780.0
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache is a type of memory cache used to store frequently accessed data, improving the speed of accessing data in a system.",
+    "Golden leaves fall,  \nThe air turns crisp,  \nA season begins.",
+    "17 + 25 = 42",
+    "良い朝！",
+    "Three primary colors are red, blue, and yellow.",
+    "Romeo and Juliet is a play written by **William Shakespeare**. It was first performed in 1595 and is one of the most famous",
+    "One tip for saving battery on a phone is to **turn off unnecessary features** like notifications, apps, and background music. This reduces the phone's power consumption"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "2/8",
+    "mean_word_prefix_ratio": 0.58
+   }
+  },
+  {
+   "key": "minicpm5-1b|none|self",
+   "model": "openbmb/MiniCPM5-1B",
+   "tag": "minicpm5-1b",
+   "recipe": "none",
+   "kind": "self",
+   "source": null,
+   "status": "done",
+   "export_seconds": 290.1,
+   "export_how": "exported",
+   "artifact": "model.litertlm",
+   "file_bytes": 4328423424,
+   "benchmark": {
+    "rc": 0,
+    "wall_s": 42.7,
+    "prefill_tok_s": 263.38,
+    "decode_tok_s": 20.54,
+    "ttft_s": 1.0263,
+    "peak_rss_kb": 14265692,
+    "raw_tail": "Benchmarking model: minicpm5-1b-none (/work/out/minicpm5-1b-none/model.litertlm)\nBackend                    : cpu\nNumber of tokens in prefill: 256\nNumber of tokens in decode : 128\nMax number of tokens       : 2048\nCache                      : no\nSpeculative decoding       : auto\nRunning warmup..\nRunning iteration 1 of 3..\nRunning iteration 2 of 3..\nRunning iteration 3 of 3..\n----- Results -----\nPrefill speed:        263.38 tokens/s\nDecode speed:         20.54 tokens/s\nInit time:            9.7770 s\nTime to first token:  1.0263 s\n\tCommand being timed: \"/work/venvA/bin/litert-lm benchmark --backend cpu --prefill-tokens 256 --decode-tokens 128 --runs 3 --max-num-tokens 2048 --cpu-thread-count 8 --cache no /work/out/minicpm5-1b-none/model.litertlm\"\n\tUser time (seconds): 214.52\n\tSystem time (seconds): 12.77\n\tPercent of CPU this job got: 532%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:42.66\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 14265692\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 1142\n\tMinor (reclaiming a frame) page faults: 6937479\n\tVoluntary context switches: 368246\n\tInvoluntary context switches: 1105\n\tSwaps: 0\n\tFile system inputs: 6946880\n\tFile system outputs: 0\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+    "host_note": "pod3 Xeon Gold 6342, threads=8 (different host from pod2 arms)"
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache is a fast memory storage system that holds key-value pairs to improve data retrieval speed. It allows for quick access to information by mapping keys directly to",
+    "The haiku about autumn leaves would be a brief and evocative piece of poetry that captures the essence of the season. Here is an example of a haiku that",
+    "42",
+    "「良い朝に」を日本語で訳すのは難しいです。一般的に「良い朝に」とは「良い朝に」（良い朝に",
+    "The three primary colors are **Red**, **Blue**, and **Green**.\n\nIn the context of light and color theory, these three colors are additive. When",
+    "The play **\"Romeo and Juliet\"** was written by the renowned English playwright and poet **William Shakespeare**.\n\nWritten between 1591 and 159",
+    "One tip for saving battery on a phone is to **avoid using the phone for non-essential tasks like browsing social media, streaming videos, or playing games**"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "1/8",
+    "mean_word_prefix_ratio": 0.224
+   }
+  },
+  {
+   "key": "minicpm5-2b|dynamic_wi8_afp32|self",
+   "model": "openbmb/MiniCPM5-2B",
+   "tag": "minicpm5-2b",
+   "recipe": "dynamic_wi8_afp32",
+   "kind": "self",
+   "source": null,
+   "status": "done",
+   "export_seconds": 658.6,
+   "export_how": "exported",
+   "artifact": "model.litertlm",
+   "file_bytes": 2563899392,
+   "benchmark": {
+    "rc": 0,
+    "wall_s": 39.5,
+    "prefill_tok_s": 215.77,
+    "decode_tok_s": 25.36,
+    "ttft_s": 1.2311,
+    "peak_rss_kb": 11457512,
+    "raw_tail": "Benchmarking model: minicpm5-2b-dynamic_wi8_afp32 (/work/out/minicpm5-2b-dynamic_wi8_afp32/model.litertlm)\nBackend                    : cpu\nNumber of tokens in prefill: 256\nNumber of tokens in decode : 128\nMax number of tokens       : 2048\nCache                      : no\nSpeculative decoding       : auto\nRunning warmup..\nRunning iteration 1 of 3..\nRunning iteration 2 of 3..\nRunning iteration 3 of 3..\n----- Results -----\nPrefill speed:        215.77 tokens/s\nDecode speed:         25.36 tokens/s\nInit time:            10.1589 s\nTime to first token:  1.2311 s\n\tCommand being timed: \"/work/venvA/bin/litert-lm benchmark --backend cpu --prefill-tokens 256 --decode-tokens 128 --runs 3 --max-num-tokens 2048 --cpu-thread-count 8 --cache no /work/out/minicpm5-2b-dynamic_wi8_afp32/model.litertlm\"\n\tUser time (seconds): 187.37\n\tSystem time (seconds): 10.88\n\tPercent of CPU this job got: 502%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:39.45\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 11457512\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 569\n\tMinor (reclaiming a frame) page faults: 5206318\n\tVoluntary context switches: 474951\n\tInvoluntary context switches: 721\n\tSwaps: 0\n\tFile system inputs: 4395528\n\tFile system outputs: 0\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+    "host_note": "pod3 Xeon Gold 6342, threads=8 (different host from pod2 arms)"
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache is a memory technique used to store the key-value pairs of a machine learning model's intermediate states. By keeping these states in memory, the model",
+    "Golden leaves,\n\nThey drift, soft and slow,\n\nA quiet fall.",
+    "42",
+    "こんにちは。",
+    "In the context of traditional color theory, the three primary colors are **red**, **green**, and **blue**. These are often referred to as the RGB (",
+    "The play *Romeo and Juliet* was written by **William Shakespeare**. It is a famous tragedy that explores themes of love, fate, and conflict, and",
+    "One tip for saving battery is to **turn off non-essential location services and background app updates**. When you're not actively using a feature, disabling it prevents"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "2/8",
+    "mean_word_prefix_ratio": 0.46
+   }
+  },
+  {
+   "key": "minicpm5-2b|dynamic_wi4b32_afp32|self",
+   "model": "openbmb/MiniCPM5-2B",
+   "tag": "minicpm5-2b",
+   "recipe": "dynamic_wi4b32_afp32",
+   "kind": "self",
+   "source": null,
+   "status": "failed",
+   "export_seconds": 653.0,
+   "export_how": "exported",
+   "artifact": "model.litertlm",
+   "file_bytes": 1425457152,
+   "benchmark": {
+    "rc": 0,
+    "wall_s": 22.4,
+    "prefill_tok_s": null,
+    "decode_tok_s": null,
+    "ttft_s": null,
+    "peak_rss_kb": 5338576,
+    "raw_tail": "/lib/python3.11/site-packages/litert_lm/benchmark.py\", line 178, in _get_or_create_engine\n    self._engine_ptr = create_checked(\n                       ^^^^^^^^^^^^^^^\n  File \"/work/venvA/lib/python3.11/site-packages/litert_lm/_ffi.py\", line 1393, in create_checked\n    call_checked(lib, func_name, *args, ctypes.byref(out))\n  File \"/work/venvA/lib/python3.11/site-packages/litert_lm/_ffi.py\", line 1369, in call_checked\n    check_status(lib, func_name, getattr(lib, func_name)(*args))\n  File \"/work/venvA/lib/python3.11/site-packages/litert_lm/_ffi.py\", line 1353, in check_status\n    raise RuntimeError(\nRuntimeError: litert_lm_engine_create failed with status UNKNOWN (2): UNKNOWN: ERROR: [third_party/odml/litert_lm/runtime/executor/llm_litert_compiled_model_executor_factory.cc:286]\n└ ERROR: [third_party/odml/litert_lm/runtime/executor/llm_litert_compiled_model_executor.cc:2834]\n└ ERROR: [third_party/odml/litert/litert/cc/litert_compiled_model.h:2231]\n└ ERROR: [third_party/odml/litert/litert/cc/litert_compiled_model.h:578]\n└ Failed to allocate tensors\n\tCommand being timed: \"/work/venvA/bin/litert-lm benchmark --backend cpu --prefill-tokens 256 --decode-tokens 128 --runs 3 --max-num-tokens 2048 --cpu-thread-count 8 --cache no /work/out/minicpm5-2b-dynamic_wi4b32_afp32/model.litertlm\"\n\tUser time (seconds): 21.10\n\tSystem time (seconds): 3.07\n\tPercent of CPU this job got: 107%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:22.40\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 5338576\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 1847438\n\tVoluntary context switches: 157\n\tInvoluntary context switches: 781\n\tSwaps: 0\n\tFile system inputs: 40\n\tFile system outputs: 0\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+    "host_note": "pod3 Xeon Gold 6342, threads=8 (different host from pod2 arms)"
+   },
+   "error": "RuntimeError: litert_lm_engine_create failed with status UNKNOWN (2): UNKNOWN: ERROR: [third_party/odml/litert_lm/runtime/executor/llm_litert_compiled_model_executor_factory.cc:286]\n└ ERROR: [third_party/odml/litert_lm/runtime/executor/llm_litert_compiled_model_executor.cc:2834]\n└ ERROR: [third_party/odml/litert/litert/cc/litert_compiled_model.h:2231]\n└ ERROR: [third_party/odml/litert/litert/cc/litert_compiled_model.h:578]\n└ Failed to allocate tensors"
+  },
+  {
+   "key": "lfm3-1_7b|mixed_int4 ekv2048 (per filename)|preconverted",
+   "model": "LiquidAI/LFM3-1.7B",
+   "tag": "lfm3-1_7b",
+   "recipe": "mixed_int4 ekv2048 (per filename)",
+   "kind": "preconverted",
+   "source": "litert-community/LFM3-1.7B-LiteRT/LFM3-1.7B_mixed_int4_ekv2048.litertlm",
+   "status": "done",
+   "artifact": "LFM3-1.7B_mixed_int4_ekv2048.litertlm",
+   "file_bytes": 1441677312,
+   "benchmark": {
+    "rc": 0,
+    "wall_s": 82.1,
+    "raw_tail": "Benchmarking model: LFM3-1.7B_mixed_int4_ekv2048.litertlm (/work/out/preconverted-lfm3-1_7b/LFM3-1.7B_mixed_int4_ekv2048.litertlm)\nBackend                    : cpu\nNumber of tokens in prefill: 256\nNumber of tokens in decode : 128\nMax number of tokens       : 2048\nCache                      : no\nSpeculative decoding       : auto\nRunning warmup..\nRunning iteration 1 of 3..\nRunning iteration 2 of 3..\nRunning iteration 3 of 3..\n----- Results -----\nPrefill speed:        79.53 tokens/s\nDecode speed:         14.96 tokens/s\nInit time:            28.2656 s\nTime to first token:  3.3006 s\n/work/venvA/lib/python3.10/site-packages/litert_lm_cli/main.py:22: FutureWarning: litert-lm support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n  import litert_lm\n/work/venvA/lib/python3.10/site-packages/litert_lm_cli/model.py:33: FutureWarning: litert-lm-builder support for Python 3.10 is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n  from litert_lm_builder import litertlm_peek\nWARNING: litert-lm-cli support for Python 3.10 and older is deprecated and will be removed in the next release, following Python 3.10's upstream end-of-life (https://peps.python.org/pep-0619/). Please upgrade to Python 3.11 or newer.\n\tCommand being timed: \"/work/venvA/bin/litert-lm benchmark /work/out/preconverted-lfm3-1_7b/LFM3-1.7B_mixed_int4_ekv2048.litertlm --backend cpu --prefill-tokens 256 --decode-tokens 128 --runs 3 --max-num-tokens 2048 --cpu-thread-count 8 --cache no\"\n\tUser time (seconds): 356.37\n\tSystem time (seconds): 10.39\n\tPercent of CPU this job got: 446%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 1:22.09\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 10726172\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 5\n\tMinor (reclaiming a frame) page faults: 3555115\n\tVoluntary context switches: 22165\n\tInvoluntary context switches: 4714\n\tSwaps: 0\n\tFile system inputs: 1112\n\tFile system outputs: 0\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+    "prefill_tok_s": 79.53,
+    "decode_tok_s": 14.96,
+    "ttft_s": 3.3006,
+    "peak_rss_kb": 10726172.0,
+    "host_note": "pod2 Xeon Gold 6133, threads=8"
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache (key-value cache) is a memory optimization technique used in transformer models to store and reuse the keys and values from previous computations, so that",
+    "Crisp air, falling gold,\nWhispers of the season's end,\nEarth wears its coat.",
+    "17 + 25 = 42\n\n42",
+    "\"Good morning\" in Japanese is:\n\n**「おはようございます」** (Ohayō gozaimasu)\n\n- **おはよう** (",
+    "The three primary colors in traditional color theory are:\n\n1. **Red**\n2. **Yellow**\n3. **Blue**\n\nThese colors are considered primary because",
+    "The play *Romeo and Juliet* was written by **William Shakespeare**. It is one of his most famous works, first performed in 1595 and",
+    "One tip for saving battery on a phone is to **reduce screen brightness** and **turn off unnecessary apps or services** when you're not using them. This"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "2/8",
+    "mean_word_prefix_ratio": 0.485,
+    "note": "HF bf16 ref computed on pod3 with trust_remote_code=True; chat template enable_thinking=False attempted"
+   }
+  }
+ ],
+ "hf_reference": {
+  "Qwen/Qwen3-0.6B": [
+   "The capital of France is Paris.",
+   "A KV cache is a type of memory cache used to store frequently accessed keys and values, improving the speed of accessing data in a database or application.",
+   "Golden leaves fall,  \nSilent wind whispers,  \nTime turns to dust.",
+   "17 + 25 = 42",
+   "朝好。",
+   "Three primary colors are **red, blue, and yellow**.",
+   "Romeo and Juliet is a play written by **William Shakespeare**. It was first performed in 1595 and is one of his most famous",
+   "One tip for saving battery on a phone is to avoid using it when it's completely dark. This helps reduce the phone's power consumption because the screen is less"
+  ],
+  "openbmb/MiniCPM5-1B": [
+   "The capital of France is Paris.",
+   "A **KV cache** is a specialized memory storage system that stores data in a way that allows for fast access and retrieval, typically using a key-value pair structure",
+   "The leaves fall,\nGolden hues of the sky,\nAutumn's gentle descent.",
+   "17 + 25 = 42",
+   "「Good morning」を日本語で言えば、「朝の良いおはよう」です。",
+   "The three primary colors are **Red, Blue, and Yellow**.\n\nThese three colors make up the foundation of **additive color mixing**, which is the most common",
+   "The play **\"Romeo and Juliet\"** was written by the Italian playwright **William Shakespeare**.\n\nWritten in the early 1590s, it is",
+   "Here is a simple tip to help you save on your phone battery:\n\n**Use a Power Bank or Portable Charger**\n\nInstead of carrying a phone charger"
+  ],
+  "Qwen/Qwen3.5-0.8B": [
+   "The capital of France is Paris.",
+   "A KV cache is a memory structure that stores key-value pairs to speed up lookups and reduce the time it takes to retrieve data.",
+   "Golden curls fall,\nSoft wind blows,\nSunlight fades.",
+   "42",
+   "お早いですね。",
+   "The three primary colors of light are **Red**, **Green**, and **Blue**.\n\nThese are the colors that, when mixed together without any other color present",
+   "**Romeo and Juliet** was written by **William Shakespeare**.\n\nHe is widely considered one of the greatest writers in the history of the English language.",
+   "One effective tip for saving battery on a phone is to **turn off Bluetooth and Wi-Fi when not in use**. These two features consume significant power, and leaving"
+  ],
+  "openbmb/MiniCPM5-2B": [
+   "The capital of France is Paris.",
+   "A KV cache is a memory system used to store key-value pairs for faster data retrieval. It helps reduce the need to repeatedly access slower storage by keeping frequently used",
+   "Golden leaves drift,\n\nA gentle fall,\n\nSilence in the air.",
+   "42",
+   "こんにちは (Konnichiwa)",
+   "In the context of traditional color theory, the three primary colors are **red, blue, and yellow**. These are the colors that can be used to create other",
+   "The play *Romeo and Juliet* was written by **William Shakespeare**. It is a classic of English literature and is often considered one of his most famous works",
+   "One tip for saving battery is to **turn off the screen and lock the screen when you are not using your phone**. This prevents the display from consuming power and"
+  ],
+  "lfm3-1_7b": [
+   "The capital of France is Paris.",
+   "A KV cache (Key-Value cache) stores the cached key and value tensors from previous transformer layers, allowing fast reuse of those states during inference by",
+   "Crisp air, golden drift,\nLeaves let go of summer's hold—\nWinter whispers down.\n\nA haiku (5-7-5 syll",
+   "17 + 25 = 42\n\n42",
+   "\"Good morning\" in Japanese is **おはようございます** (Ohayō gozaimasu).  \n- *おはよう* (Ohay",
+   "The three primary colors are:\n\n1. **Red**  \n2. **Blue**  \n3. **Yellow**\n\nThese colors form the basis of most color",
+   "The play *Romeo and Juliet* was written by **William Shakespeare**. It is one of his most famous works, first performed in 1597.",
+   "One effective tip to save battery on your phone is to **reduce screen brightness and enable automatic dimming**. Lowering the display brightness directly cuts down power consumption,"
+  ]
+ }
+}

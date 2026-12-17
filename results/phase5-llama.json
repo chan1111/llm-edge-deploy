@@ -1,0 +1,475 @@
+{
+ "arms": [
+  {
+   "key": "qwen3-0_6b|F16",
+   "model": "Qwen/Qwen3-0.6B",
+   "quant": "F16",
+   "kind": "self",
+   "status": "done",
+   "file_bytes": 1509347712,
+   "sha256": "d64e537ffb9471585db81654da0b0a1818f32f770dba47767cfe6e4286a2796e",
+   "benchmark": {
+    "rc": 0,
+    "rows": {
+     "pp512_tg0": {
+      "avg_ts": 172.923722,
+      "stddev_ts": 2.759617
+     },
+     "pp0_tg128": {
+      "avg_ts": 12.433455,
+      "stddev_ts": 0.210521
+     }
+    },
+    "peak_rss_kb": 1615716,
+    "conditions": "llama-bench pp512/tg128 threads=8 reps=3 host CPU pod2 Xeon Gold 6133, clean rerun"
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache is a type of memory cache used to store frequently accessed keys and values, improving the speed of accessing data in a database or application.",
+    "Golden leaves fall,  \nSilent wind whispers,  \nTime turns to dust.",
+    "17 + 25 = 42",
+    "朝好。",
+    "Three primary colors are **red, blue, and yellow**.",
+    "Romeo and Juliet is a play written by **William Shakespeare**. It was first performed in 1595 and is one of his most famous",
+    "One tip for saving battery on a phone is to avoid using it when it's completely dark or in a low-light environment. This helps reduce the phone's power"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "7/8",
+    "mean_word_prefix_ratio": 0.944,
+    "note": "llama-cli chat template enable_thinking=false, temp 0, 32 tokens; same 8 prompts/HF bf16 refs as LiteRT arm"
+   }
+  },
+  {
+   "key": "qwen3-0_6b|Q8_0",
+   "model": "Qwen/Qwen3-0.6B",
+   "quant": "Q8_0",
+   "kind": "self",
+   "status": "done",
+   "file_bytes": 804759680,
+   "sha256": "575ce9f88dc70a6a863720abacaff95a700ea033603c1e51de771e62073125fd",
+   "benchmark": {
+    "rc": 0,
+    "rows": {
+     "pp512_tg0": {
+      "avg_ts": 198.239181,
+      "stddev_ts": 2.757155
+     },
+     "pp0_tg128": {
+      "avg_ts": 18.231959,
+      "stddev_ts": 0.717414
+     }
+    },
+    "peak_rss_kb": 929736,
+    "conditions": "llama-bench pp512/tg128 threads=8 reps=3 host CPU pod2 Xeon Gold 6133, clean rerun no parallel load"
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache is a type of memory cache used to store frequently accessed keys and values, improving the speed of accessing data in a system.",
+    "Golden leaves fall,  \nSilent wind whispers,  \nTime turns to dust.",
+    "17 + 25 = 42",
+    "朝好。",
+    "Three primary colors are **red, blue, and yellow**.",
+    "Romeo and Juliet is a play written by **William Shakespeare**. It was first performed in 1595 and is one of his most famous",
+    "One tip for saving battery on a phone is to avoid using the phone while it's charging. This helps prevent the battery from being drained faster."
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "6/8",
+    "mean_word_prefix_ratio": 0.913,
+    "note": "llama-cli chat template enable_thinking=false, temp 0, 32 tokens; same 8 prompts/HF bf16 refs as LiteRT arm"
+   }
+  },
+  {
+   "key": "qwen3-0_6b|Q4_K_M",
+   "model": "Qwen/Qwen3-0.6B",
+   "quant": "Q4_K_M",
+   "kind": "self",
+   "status": "done",
+   "file_bytes": 484226176,
+   "sha256": "8152646817053aaed90f3795975b5fa6d1cd51ac71989a6d3d6bdc99512903bd",
+   "benchmark": {
+    "rc": 0,
+    "rows": {
+     "pp512_tg0": {
+      "avg_ts": 312.779216,
+      "stddev_ts": 8.434281
+     },
+     "pp0_tg128": {
+      "avg_ts": 36.738576,
+      "stddev_ts": 0.334786
+     }
+    },
+    "peak_rss_kb": 827232,
+    "conditions": "llama-bench pp512/tg128 threads=8 reps=3 host CPU pod2 Xeon Gold 6133, clean rerun no parallel load"
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache is a type of memory cache used in computer systems to store frequently accessed data, improving performance by reducing the number of times data needs to be fetched",
+    "Golden leaves fall like whispers through the trees,  \nSilent wind carries their stories in the air.  \nTime slows, the world turns to gold.",
+    "17 + 25 = 42",
+    "良い朝礼",
+    "Three primary colors are red, blue, and yellow.",
+    "Romeo and Juliet is a play written by William Shakespeare. It was first performed in 1595 in Stratford, England, and is one",
+    "One tip for saving battery on a phone is to avoid using it while the screen is on. This can help reduce power consumption and extend battery life."
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "2/8",
+    "mean_word_prefix_ratio": 0.482,
+    "note": "llama-cli chat template enable_thinking=false, temp 0, 32 tokens; same 8 prompts/HF bf16 refs as LiteRT arm"
+   }
+  },
+  {
+   "key": "qwen3-0_6b|Q4_0",
+   "model": "Qwen/Qwen3-0.6B",
+   "quant": "Q4_0",
+   "kind": "self",
+   "status": "done",
+   "file_bytes": 469087360,
+   "sha256": "e253d451dd152d708024fe4171c15a458bec326822191d136aed9e19940bd8a2",
+   "benchmark": {
+    "rc": 0,
+    "rows": {
+     "pp512_tg0": {
+      "avg_ts": 247.348715,
+      "stddev_ts": 3.07192
+     },
+     "pp0_tg128": {
+      "avg_ts": 49.358275,
+      "stddev_ts": 1.313458
+     }
+    },
+    "peak_rss_kb": 839616,
+    "conditions": "llama-bench pp512/tg128 threads=8 reps=3 host CPU pod2 Xeon Gold 6133, clean rerun no parallel load"
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache is a type of memory cache used in computer architecture to store frequently accessed data, improving the speed of data retrieval by reducing the number of times the",
+    "Golden leaves fall in the air,  \nA tapestry of colors,  \nAutumn’s breath, still warm.",
+    "17 + 25 = 42",
+    "朝早くご来校ください。",
+    "Three primary colors are **red, blue, and yellow**. These colors form the foundation of color theory in art and design.",
+    "Romeo and Juliet was written by the famous Italian poet **William Shakespeare**. He is known for his plays, including Romeo and Juliet, which is one",
+    "One effective tip for saving battery on a phone is to **turn off the device when it's not in use**. This reduces power consumption and extends battery life"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "2/8",
+    "mean_word_prefix_ratio": 0.465,
+    "note": "llama-cli chat template enable_thinking=false, temp 0, 32 tokens; same 8 prompts/HF bf16 refs as LiteRT arm"
+   }
+  },
+  {
+   "key": "minicpm5-1b|F16",
+   "model": "openbmb/MiniCPM5-1B",
+   "quant": "F16",
+   "kind": "self",
+   "status": "done",
+   "file_bytes": 2166553216,
+   "sha256": "7120ab9309816179c337a80a2aa4f117f8629481a1d8d717b01ef4007bb2598c",
+   "benchmark": {
+    "rc": 0,
+    "rows": {
+     "pp512_tg0": {
+      "avg_ts": 127.4955,
+      "stddev_ts": 0.759369
+     },
+     "pp0_tg128": {
+      "avg_ts": 11.322149,
+      "stddev_ts": 0.072853
+     }
+    },
+    "peak_rss_kb": 2215280,
+    "conditions": "llama-bench pp512/tg128 threads=8 reps=3 host CPU pod2 Xeon Gold 6133, clean rerun"
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache is a fast memory storage system that holds key-value pairs to improve data retrieval speed. It allows for quick access to information by mapping keys directly to",
+    "The haiku about autumn leaves would be a brief and evocative piece of poetry that captures the essence of the season. Here is an example of a haiku that",
+    "42",
+    "「良い朝に」を日本語で訳すのは難しいです。一般的に「良い朝に」とは「良い朝に」（良い朝に",
+    "The three primary colors are **Red**, **Blue**, and **Green**.\n\nIn the context of light and color theory, these three colors cannot be created by",
+    "The play **\"Romeo and Juliet\"** was written by the renowned English playwright and poet **William Shakespeare**.\n\nWritten between 1591 and 159",
+    "One tip for saving battery on a phone is to **avoid using the phone for non-essential tasks like browsing social media, streaming videos, or playing games**"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "1/8",
+    "mean_word_prefix_ratio": 0.222,
+    "note": "llama-cli chat template enable_thinking=false, temp 0, 32 tokens; same 8 prompts/HF bf16 refs as LiteRT arm"
+   }
+  },
+  {
+   "key": "minicpm5-1b|Q8_0",
+   "model": "openbmb/MiniCPM5-1B",
+   "quant": "Q8_0",
+   "kind": "self",
+   "status": "done",
+   "file_bytes": 1153534400,
+   "sha256": "b5a2a911f68dd491777a277a8a8a071337feea843f05d29f6eb848ad14dc98cd",
+   "benchmark": {
+    "rc": 0,
+    "rows": {
+     "pp512_tg0": {
+      "avg_ts": 142.783923,
+      "stddev_ts": 3.535758
+     },
+     "pp0_tg128": {
+      "avg_ts": 24.708701,
+      "stddev_ts": 1.510804
+     }
+    },
+    "peak_rss_kb": 1225888,
+    "conditions": "llama-bench pp512/tg128 threads=8 reps=3 host CPU pod2 Xeon Gold 6133, clean rerun no parallel load"
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache is a fast memory storage system that holds key-value pairs to allow quick access and retrieval of data. It is commonly used in operating systems to store",
+    "The haiku about autumn leaves would be a brief and evocative piece of poetry that captures the essence of the season. Here is an example of a haiku that",
+    "42",
+    "「良い朝に」を日本語で訳すのは難しいです。一般的に「良い朝に」とは「良い朝に」（良い朝に",
+    "The three primary colors are **Red**, **Blue**, and **Green**.\n\nIn the context of light and color theory, these three colors cannot be created by",
+    "The play **\"Romeo and Juliet\"** was written by the renowned English playwright and poet **William Shakespeare**.\n\nWritten between 1591 and 159",
+    "One tip for saving battery on a phone is to **avoid using the phone while it is charging** (or fully charged) and instead keep it plugged in or"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "1/8",
+    "mean_word_prefix_ratio": 0.222,
+    "note": "llama-cli chat template enable_thinking=false, temp 0, 32 tokens; same 8 prompts/HF bf16 refs as LiteRT arm"
+   }
+  },
+  {
+   "key": "minicpm5-1b|Q4_K_M",
+   "model": "openbmb/MiniCPM5-1B",
+   "quant": "Q4_K_M",
+   "kind": "self",
+   "status": "done",
+   "file_bytes": 688071104,
+   "sha256": "9642f1794f38ba2acbdab6a8d08bc53d0edd8291aa52071018a10301a29dcacb",
+   "benchmark": {
+    "rc": 0,
+    "rows": {
+     "pp512_tg0": {
+      "avg_ts": 238.162147,
+      "stddev_ts": 3.728513
+     },
+     "pp0_tg128": {
+      "avg_ts": 29.878208,
+      "stddev_ts": 1.39317
+     }
+    },
+    "peak_rss_kb": 1096016,
+    "conditions": "llama-bench pp512/tg128 threads=8 reps=3 host CPU pod2 Xeon Gold 6133, clean rerun no parallel load"
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache is a small, fast memory location used by operating systems to store key-value pairs for efficient data retrieval. It allows the system to quickly access specific",
+    "The haiku about autumn leaves would be:\n\nGolden leaves descend,\n\nAs the sun sets below,\n\nThe season turns to rest.",
+    "17 + 25 = 42",
+    "「良い朝に」を日本語で訳すのは難しいです。一般的に「良い朝に」とは「良い朝に」（良い朝に",
+    "The three primary colors are **Red**, **Blue**, and **Green**.\n\nIn the context of light and color theory, these three colors cannot be created by",
+    "The play \"Romeo and Juliet\" was written by the renowned playwright **William Shakespeare**.\n\nThis fact is well-established in literary history, and \"Romeo",
+    "One tip for saving battery on a phone is to avoid using the **battery saver mode** when the phone is not in use, as this can drain"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "2/8",
+    "mean_word_prefix_ratio": 0.303,
+    "note": "llama-cli chat template enable_thinking=false, temp 0, 32 tokens; same 8 prompts/HF bf16 refs as LiteRT arm"
+   }
+  },
+  {
+   "key": "minicpm5-1b|Q4_0",
+   "model": "openbmb/MiniCPM5-1B",
+   "quant": "Q4_0",
+   "kind": "self",
+   "status": "done",
+   "file_bytes": 664957376,
+   "sha256": "6aff4c90cbe1545ff198cdad105b67f3ee1b295c033f5a9bb4cbe562735de5cf",
+   "benchmark": {
+    "rc": 0,
+    "rows": {
+     "pp512_tg0": {
+      "avg_ts": 187.246583,
+      "stddev_ts": 6.138987
+     },
+     "pp0_tg128": {
+      "avg_ts": 30.092874,
+      "stddev_ts": 3.784682
+     }
+    },
+    "peak_rss_kb": 1119928,
+    "conditions": "llama-bench pp512/tg128 threads=8 reps=3 host CPU pod2 Xeon Gold 6133, clean rerun no parallel load"
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A **KV cache** is a fast memory storage system that stores key-value pairs for quick access to data. It allows applications to retrieve information in constant time by",
+    "Golden hues,\nLeaves fall,\nAutumn's grace.",
+    "42",
+    "「良い morn 」",
+    "The three primary colors are **Red**, **Green**, and **Blue**.\n\nThese colors form the foundation of the **RGB** color model, which is used",
+    "The question asks about the author of the famous play \"Romeo and Juliet.\" This is a factual inquiry.\n\nThe author of \"Romeo and Juliet\"",
+    "One tip for saving battery on a phone is to **avoid using the phone for non-essential tasks like browsing social media or streaming videos.**\n\nWhen apps or"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "1/8",
+    "mean_word_prefix_ratio": 0.179,
+    "note": "llama-cli chat template enable_thinking=false, temp 0, 32 tokens; same 8 prompts/HF bf16 refs as LiteRT arm"
+   }
+  },
+  {
+   "key": "minicpm5-2b|Q8_0",
+   "model": "openbmb/MiniCPM5-2B",
+   "quant": "Q8_0",
+   "kind": "self",
+   "status": "done",
+   "file_bytes": 2679715904,
+   "sha256": "d5acea7f884a1c5c9f81c794993d3b7844dc80b774ec186297b50885d138b02f",
+   "benchmark": {
+    "rc": 0,
+    "rows": {
+     "pp512_tg0": {
+      "avg_ts": 45.750976,
+      "stddev_ts": 1.51641
+     },
+     "pp0_tg128": {
+      "avg_ts": 7.806205,
+      "stddev_ts": 0.204086
+     }
+    },
+    "peak_rss_kb": 2746812,
+    "conditions": "llama-bench pp512/tg128 threads=8 reps=3 host CPU pod2 Xeon Gold 6133, clean rerun"
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache stores the previous key-value pairs from a machine learning model's forward pass. It helps the model maintain context over long sequences without recomputing earlier steps",
+    "Golden leaves,  \nFall like gentle sighs,  \nSilence blooms.",
+    "42",
+    "こんにちは。",
+    "In the context of traditional color theory, the three primary colors are **red**, **green**, and **blue**. These are often referred to as the primary colors",
+    "The play *Romeo and Juliet* was written by **William Shakespeare**. It is a famous tragedy that explores themes of love, fate, and conflict, and",
+    "One tip for saving battery is to **turn off the screen and lock the screen** when you are not using your phone. This prevents the display from consuming power"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "2/8",
+    "mean_word_prefix_ratio": 0.449,
+    "note": "llama-cli chat template enable_thinking=false, temp 0, 32 tokens; same 8 prompts/HF bf16 refs as LiteRT arm"
+   }
+  },
+  {
+   "key": "minicpm5-2b|Q4_K_M",
+   "model": "openbmb/MiniCPM5-2B",
+   "quant": "Q4_K_M",
+   "kind": "self",
+   "status": "done",
+   "file_bytes": 1561323584,
+   "sha256": "d6b0aee7729f3142a7b91e9a1452953f50a2af5827c97759ffc47c52ce7e7550",
+   "benchmark": {
+    "rc": 0,
+    "rows": {
+     "pp512_tg0": {
+      "avg_ts": 85.530452,
+      "stddev_ts": 0.868148
+     },
+     "pp0_tg128": {
+      "avg_ts": 10.881906,
+      "stddev_ts": 0.488746
+     }
+    },
+    "peak_rss_kb": 2586756,
+    "conditions": "llama-bench pp512/tg128 threads=8 reps=3 host CPU pod2 Xeon Gold 6133, clean rerun"
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache stores the results of previous key-value lookups to speed up future access. By keeping this data in memory, it reduces the need to repeatedly compute",
+    "Golden leaves drift,\nA quiet, soft sigh,\nAutumn's gentle end.",
+    "42",
+    "Good morning.",
+    "In the context of paint and printing, the three primary colors are **red**, **blue**, and **yellow**. These are considered \"primary\" because they can",
+    "The play *Romeo and Juliet* was written by **William Shakespeare**. It is one of his most famous works, originally written in the early 1600",
+    "One helpful tip is to **turn off the screen when you're not using the phone**. This prevents the screen from staying lit and draining the battery unnecessarily."
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "2/8",
+    "mean_word_prefix_ratio": 0.391,
+    "note": "llama-cli chat template enable_thinking=false, temp 0, 32 tokens; same 8 prompts/HF bf16 refs as LiteRT arm"
+   }
+  },
+  {
+   "key": "qwen3_5-0_8b|Q4_K_M-preconverted",
+   "model": "unsloth/Qwen3.5-0.8B-GGUF",
+   "quant": "Q4_K_M",
+   "kind": "preconverted",
+   "source_file": "Qwen3.5-0.8B-Q4_K_M.gguf",
+   "status": "done",
+   "file_bytes": 532517120,
+   "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517",
+   "benchmark": {
+    "rc": 0,
+    "rows": {
+     "pp512_tg0": {
+      "avg_ts": 220.788347,
+      "stddev_ts": 2.738885
+     },
+     "pp0_tg128": {
+      "avg_ts": 18.600659,
+      "stddev_ts": 0.392345
+     }
+    },
+    "peak_rss_kb": 846648,
+    "conditions": "llama-bench pp512/tg128 threads=8 reps=3 host CPU pod2 Xeon Gold 6133"
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache is a memory structure that stores key-value pairs to speed up lookups and reduce latency in applications that frequently access data.",
+    "Golden yellow, crisp white, and falling soft,\nThe wind whispers through the trees,\nA quiet season begins.",
+    "42",
+    "お早いですね。",
+    "Here are three primary colors:\n\n1.  **Red**\n2.  **Yellow**\n3.  **Blue**\n\n*(Note: In",
+    "**Romeo and Juliet** was written by **William Shakespeare**.\n\nHe is considered one of the greatest playwrights in the history of the arts. The",
+    "**Turn off the screen when not in use.** This is one of the most effective ways to save battery, as turning off the display eliminates the power consumption associated"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "3/8",
+    "mean_word_prefix_ratio": 0.531,
+    "note": "llama-cli chat template enable_thinking=false, temp 0, 32 tokens; same 8 prompts/HF bf16 refs as LiteRT arm"
+   }
+  },
+  {
+   "key": "lfm3-1_7b|Q4_K_M-preconverted",
+   "model": "LiquidAI/LFM3-1.7B-GGUF",
+   "quant": "Q4_K_M",
+   "kind": "preconverted",
+   "source_file": "LFM3-1.7B-Q4_K_M.gguf",
+   "status": "done",
+   "file_bytes": 1099627808,
+   "sha256": "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4",
+   "benchmark": {
+    "rc": 0,
+    "rows": {
+     "pp512_tg0": {
+      "avg_ts": 107.590152,
+      "stddev_ts": 5.032746
+     },
+     "pp0_tg128": {
+      "avg_ts": 17.283718,
+      "stddev_ts": 1.359139
+     }
+    },
+    "peak_rss_kb": 1914248,
+    "conditions": "llama-bench pp512/tg128 threads=8 reps=3 host CPU pod2 Xeon Gold 6133"
+   },
+   "outputs": [
+    "The capital of France is Paris.",
+    "A KV cache (key-value cache) stores the key and value tensors from previous token predictions so that during generation, the model can reuse these stored states",
+    "Crisp air, golden drift,\nLeaves let go of summer's hold.\nWinter whispers soft.\n\nA traditional haiku (5-7-5",
+    "17 + 25 = 42. The answer is 42.</think>42",
+    "\"Good morning\" in Japanese is **「おはようございます」** (Ohayō gozaimasu).  \n- *おはよう* (",
+    "Three primary colors are:\n\n1. **Red**\n2. **Blue**\n3. **Yellow**\n\nThese colors form the basis for most color models, such",
+    "The play *Romeo and Juliet* was written by **William Shakespeare**. It is one of his most famous works, first performed in 1597.",
+    "One effective tip to save battery on your phone is to **reduce screen brightness and enable dark mode** when possible, as this directly lowers the power needed by the"
+   ],
+   "accuracy_vs_hf_bf16": {
+    "exact_match": "2/8",
+    "mean_word_prefix_ratio": 0.565,
+    "note": "llama-cli chat template enable_thinking=false, temp 0, 32 tokens; same 8 prompts/HF bf16 refs as LiteRT arm"
+   }
+  }
+ ],
+ "llama_cpp_commit": "b8d32bd metal : touching memory ranges do not intersect (#34985)"
+}

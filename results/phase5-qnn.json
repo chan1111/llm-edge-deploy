@@ -1,0 +1,117 @@
+{
+ "arms": [
+  {
+   "export_peak_rss_kb": 26825932,
+   "export_wall": "38:28.72 (m:ss)",
+   "key": "qwen3-0_6b|default-16a4w",
+   "latency": null,
+   "latency_note": "compile_only, no SM8750 device; no latency measured",
+   "model": "Qwen/Qwen3-0.6B",
+   "partition": {
+    "kv_forward": {
+     "backend": "QnnBackend",
+     "delegate_calls": 1,
+     "delegated_subgraphs": 1,
+     "portable_kernel_calls": 0
+    },
+    "note": "pte_inspect.py: whole kv/prefill graph in one QnnBackend delegate each, zero portable ops outside delegate; op-level coverage inside delegate not visible in .pte, export log had no delegated/non-delegated node table",
+    "prefill_forward": {
+     "backend": "QnnBackend",
+     "delegate_calls": 1,
+     "delegated_subgraphs": 1,
+     "portable_kernel_calls": 0
+    }
+   },
+   "pte_bytes": 692247552,
+   "pte_file": "hybrid_llama_qnn.pte (on pod /work/qnn_out/qwen3-0_6b-default/, not in repo)",
+   "pte_sha256": "5a8b23372d4ab28f55563fe917e2c63c573438a5ea17714d91c118029b1aa120",
+   "quant_recipe": "Qwen3_0_6BQuantRecipe default_quant_dtype=16a4w (per-tensor act MinMaxObserver; conv2d 16a4w_block per-block-32, w2_conv 16a8w per recipe source)",
+   "status": "done"
+  },
+  {
+   "error": "registered new decoder config/params (export/qualcomm/register_minicpm5.py; DECODER_MODEL_VERSION llama3; Llama3_1BQuantRecipe borrowed; seq_mse_candidates=0); compile OOM-killed rc=137 twice on 31GB cgroup RAM, second time alone at HTP compile stage after quantize+partition; decode_qdq.pt2 was 5.8GB",
+   "key": "minicpm5-1b|default-llama3_1b-recipe",
+   "model": "openbmb/MiniCPM5-1B",
+   "status": "failed"
+  },
+  {
+   "error": "registered (num_sharding=2); OOM-killed rc=137 on 31GB cgroup RAM; not retried alone after 1B alone also OOM (cut order: 2B QNN first)",
+   "key": "minicpm5-2b|default-llama3_1b-recipe",
+   "model": "openbmb/MiniCPM5-2B",
+   "status": "failed"
+  },
+  {
+   "error": "hybrid architecture, no QNN recipe in harness",
+   "key": "qwen3_5-0_8b|qnn",
+   "status": "not_attempted"
+  },
+  {
+   "error": "hybrid architecture, no QNN recipe in harness",
+   "key": "lfm3-1_7b|qnn",
+   "status": "not_attempted"
+  },
+  {
+   "key": "qwen3-0_6b|8a8w",
+   "model": "Qwen/Qwen3-0.6B",
+   "status": "done",
+   "quant_recipe": "Qwen3_0_6BQuantRecipe default_quant_dtype patched to use_8a8w (other recipe nodes unchanged)",
+   "pte_bytes": 541104640,
+   "pte_sha256": "c1e2f0307fb31b5ae12dac5aaec028903d4496a0c15822931a0f88b3f522df58",
+   "partition": {
+    "kv_forward": {
+     "delegated_subgraphs": 29,
+     "backend": "QnnBackend",
+     "portable_kernel_calls": 28,
+     "portable_ops": {
+      "aten::cat.out": 28
+     }
+    },
+    "prefill_forward": {
+     "delegated_subgraphs": 29,
+     "backend": "QnnBackend",
+     "portable_kernel_calls": 28,
+     "portable_ops": {
+      "aten::cat.out": 28
+     }
+    }
+   },
+   "export_wall": "29:12.10 (m:ss)",
+   "export_peak_rss_kb": 21108400,
+   "latency": null
+  },
+  {
+   "key": "qwen3-0_6b|16a8w",
+   "model": "Qwen/Qwen3-0.6B",
+   "status": "done",
+   "quant_recipe": "Qwen3_0_6BQuantRecipe default_quant_dtype patched to use_16a8w",
+   "pte_bytes": 692247552,
+   "pte_sha256": "cccfe7ded3cb0d4102ac364fbb1f801be1131f95c1354bd26532f9def6aa3c99",
+   "partition": {
+    "kv_forward": {
+     "delegated_subgraphs": 1,
+     "backend": "QnnBackend",
+     "portable_kernel_calls": 0
+    },
+    "prefill_forward": {
+     "delegated_subgraphs": 1,
+     "backend": "QnnBackend",
+     "portable_kernel_calls": 0
+    }
+   },
+   "export_wall": "30:35.82 (m:ss)",
+   "export_peak_rss_kb": 26657648,
+   "latency": null
+  }
+ ],
+ "calibration": "lm-eval wikitext, calib_limit=1 sample; seq_mse_candidates patched 50 -> 0 (50 took >1h calibration on host CPU for Qwen3-0.6B before being killed; recorded deviation from recipe default)",
+ "host": "RunPod RTX A4000 SECURE pod, Xeon Gold 6133 @2.50GHz visible, cgroup RAM 31GB; compile_only host compile, no device",
+ "versions": {
+  "executorch": "1.6.0 (source, commit 4776f71 = v1.6.0 tag)",
+  "max_context_len": 2048,
+  "max_seq_len": 2048,
+  "model_mode": "hybrid",
+  "prefill_ar_len": 128,
+  "qairt_sdk": "2.51.0.260929",
+  "soc_model": "SM8750"
+ }
+}

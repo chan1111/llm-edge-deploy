@@ -3,10 +3,11 @@
 How does a small language model get split between an accelerator and the CPU
 when deployed on-device — and how much does the deployment route matter?
 
-This project compares **ExecuTorch** and **ONNX Runtime** deployment of the
+This project compares **ExecuTorch**, **ONNX Runtime**, **LiteRT-LM**,
+**ExecuTorch QNN** (Snapdragon HTP), and **llama.cpp** deployment of the
 same small models, measuring graph partition coverage (how much of the graph
 is delegated to an accelerator backend vs. falling back to CPU), quantization
-accuracy loss, model size, and CPU latency.
+tradeoffs, model size, and CPU latency.
 
 ## Models (easy to hard)
 
@@ -17,6 +18,7 @@ accuracy loss, model size, and CPU latency.
 | 2 | MobileLLM-R1 | Llama4 architecture |
 | 3 | MobileMoE-S | Quantized MoE op; expert weight memory on device |
 | 4 | MobileLLM-R2 | Non-standard ops and the cost of imperfect partitioning |
+| 5 | Qwen3-0.6B, MiniCPM5-1B/2B, Qwen3.5-0.8B, LFM3-1.7B | LiteRT-LM vs. QNN vs. llama.cpp; quantization matrix; 2026 sub-3B models |
 
 ## Results
 
@@ -64,6 +66,41 @@ torchao/llama custom kernels, not in the delegate.
    embedding norm and logit soft cap — the exported program is not
    bit-faithful to the reference model.
 
+### Phase 5: LiteRT-LM vs. QNN vs. llama.cpp (2026-12-17)
+
+Same models, three more routes, plus a quantization sweep. LiteRT-LM and
+llama.cpp numbers are x86 host CPU (8 threads), not phone numbers; QNN is
+SM8750 `compile_only` partition/size only. Full record:
+`docs/experiments/phase5-litert-qnn.md`.
+
+| Route | Qwen3-0.6B config | Size | Decode (host CPU) |
+|---|---|---|---|
+| LiteRT-LM | dynamic INT8 (self-export) | 622 MB | 9.63 tok/s |
+| LiteRT-LM | dynamic INT4 block-32 | 344 MB | 9.93 tok/s (prefill 131→91) |
+| llama.cpp | Q8_0 | 805 MB | 18.23 tok/s |
+| llama.cpp | Q4_K_M | 484 MB | 36.74 tok/s |
+| llama.cpp | Q4_0 | 469 MB | 49.36 tok/s |
+| ExecuTorch QNN | 16a4w calibrated PTQ, SM8750 | 692 MB `.pte` | compile-only, single delegate subgraph |
+
+5. **Handwritten kernels beat the graph delegate on CPU by ~2–5x.**
+   At matched bit-width, llama.cpp decode is ~1.9x LiteRT-LM at INT8
+   and 4–5x at INT4 on the same host. GGUF Q8_0 is the accuracy
+   sweet spot; Q4_0 is fastest but literal output consistency drops
+   most. (Accuracy here = 8-prompt greedy literal consistency vs.
+   HF bf16, not a quality score; perplexity unmeasured.)
+6. **On QNN, activation bit-width decides partitioning.** 16a4w and
+   16a8w compile to a single QnnBackend delegate subgraph with zero
+   portable ops; 8a8w fragments into 29 subgraphs (per-layer
+   `aten::cat` falls back to portable). 16-bit activations are the
+   sweet spot. Export cost is real: 38.5 min, 26.8 GB peak RSS for
+   a 0.6B model; MiniCPM5-1B/2B HTP compile OOMed at 31 GB RAM.
+7. **2026 sub-3B models**: MiniCPM5-1B/2B self-export fine on
+   LiteRT-LM (2B INT4 artifact exports but fails to load: XNNPACK
+   zero-scale channel) and register cleanly in the QNN harness up to
+   the compile OOM. Hybrid-architecture Qwen3.5-0.8B / LFM3-1.7B run
+   from community pre-converted LiteRT/GGUF artifacts only; no QNN
+   recipe exists for them.
+
 ## Honesty notes
 
 - CPU numbers are measured locally (ExecuTorch XNNPACK vs. ONNX Runtime CPU EP).
@@ -85,6 +122,7 @@ torchao/llama custom kernels, not in the delegate.
 ## Status
 
 All phases measured; see **Results** above and `docs/experiments/` for
-per-phase records. Remaining gaps: no on-device latency anywhere,
-quantization accuracy loss unmeasured, Qwen3-1.7B 8da4w export
-terminated unfinished (bf16 done: 22.59%, 3.44 GB).
+per-phase records. Remaining gaps: no on-device (phone/NPU) latency
+anywhere, wikitext perplexity unmeasured (accuracy is literal-output
+consistency only), Qwen3-1.7B 8da4w export terminated unfinished
+(bf16 done: 22.59%, 3.44 GB), MiniCPM5 QNN compile blocked on host RAM.
