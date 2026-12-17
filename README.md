@@ -38,4 +38,4 @@ accuracy loss, model size, and CPU latency.
 
 ## Status
 
-Scaffold. Phase 0 (Qwen3-1.7B both routes) is next.
+Phase 0+1 done for Qwen3-0.6B (ExecuTorch XNNPACK bf16 coverage 22.6%, 8da4w 56.7%, 407MB; ONNX fp32/int8 measured). Qwen3-1.7B ONNX done, ExecuTorch export timed out. Phases 2-4 blocked on gated Mobile weights; analysis written. See docs/experiments/.
