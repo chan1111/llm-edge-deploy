@@ -1,0 +1,172 @@
+{
+  "model": "facebook/MobileLLM-R2-2.5B",
+  "route": "executorch-xnnpack",
+  "dtype": "bf16",
+  "executorch": "1.6.0",
+  "total_ops": 7708,
+  "delegated_ops": 2340,
+  "non_delegated_ops": 5368,
+  "coverage_pct": 30.36,
+  "subgraphs": 514,
+  "file_bytes": 4990951888,
+  "activation_memory_bytes": 285401024,
+  "export_seconds": 668.3,
+  "portable_kernel_calls": 2893,
+  "portable_ops": {
+    "aten::_to_copy.out": 1154,
+    "executorch_prim::et_view.default": 384,
+    "aten::linear.out": 257,
+    "aten::mean.out": 225,
+    "aten::mul.out": 193,
+    "aten::slice_copy.Tensor_out": 130,
+    "aten::squeeze_copy.dims_out": 128,
+    "aten::permute_copy.out": 128,
+    "aten::select_copy.int_out": 66,
+    "aten::_local_scalar_dense.": 65,
+    "llama::update_cache.out": 64,
+    "llama::custom_sdpa.out": 32,
+    "aten::sigmoid.out": 32,
+    "aten::add.Scalar_out": 32,
+    "aten::sym_size.int": 1,
+    "aten::embedding.out": 1,
+    "executorch_prim::add.Scalar": 1
+  },
+  "op_table": {
+    "_assert_scalar": {
+      "delegated": 0,
+      "non_delegated": 260
+    },
+    "_local_scalar_dense": {
+      "delegated": 0,
+      "non_delegated": 97
+    },
+    "add": {
+      "delegated": 0,
+      "non_delegated": 65
+    },
+    "aten__to_copy_default": {
+      "delegated": 0,
+      "non_delegated": 1346
+    },
+    "aten_add_scalar": {
+      "delegated": 0,
+      "non_delegated": 32
+    },
+    "aten_add_tensor": {
+      "delegated": 449,
+      "non_delegated": 32
+    },
+    "aten_cat_default": {
+      "delegated": 64,
+      "non_delegated": 0
+    },
+    "aten_clamp_default": {
+      "delegated": 64,
+      "non_delegated": 0
+    },
+    "aten_div_tensor": {
+      "delegated": 128,
+      "non_delegated": 0
+    },
+    "aten_embedding_default": {
+      "delegated": 0,
+      "non_delegated": 1
+    },
+    "aten_mean_dim": {
+      "delegated": 0,
+      "non_delegated": 225
+    },
+    "aten_mm_default": {
+      "delegated": 0,
+      "non_delegated": 257
+    },
+    "aten_mul_tensor": {
+      "delegated": 898,
+      "non_delegated": 193
+    },
+    "aten_neg_default": {
+      "delegated": 64,
+      "non_delegated": 0
+    },
+    "aten_permute_copy_default": {
+      "delegated": 0,
+      "non_delegated": 385
+    },
+    "aten_pow_tensor_scalar": {
+      "delegated": 32,
+      "non_delegated": 0
+    },
+    "aten_rsqrt_default": {
+      "delegated": 225,
+      "non_delegated": 0
+    },
+    "aten_select_copy_int": {
+      "delegated": 0,
+      "non_delegated": 98
+    },
+    "aten_sigmoid_default": {
+      "delegated": 160,
+      "non_delegated": 32
+    },
+    "aten_slice_copy_tensor": {
+      "delegated": 0,
+      "non_delegated": 130
+    },
+    "aten_sqrt_default": {
+      "delegated": 64,
+      "non_delegated": 0
+    },
+    "aten_squeeze_copy_dims": {
+      "delegated": 0,
+      "non_delegated": 128
+    },
+    "aten_sub_tensor": {
+      "delegated": 64,
+      "non_delegated": 0
+    },
+    "aten_unsqueeze_copy_default": {
+      "delegated": 128,
+      "non_delegated": 0
+    },
+    "aten_view_copy_default": {
+      "delegated": 0,
+      "non_delegated": 992
+    },
+    "auto_functionalized_v2": {
+      "delegated": 0,
+      "non_delegated": 64
+    },
+    "ge": {
+      "delegated": 0,
+      "non_delegated": 65
+    },
+    "getitem": {
+      "delegated": 0,
+      "non_delegated": 738
+    },
+    "le": {
+      "delegated": 0,
+      "non_delegated": 130
+    },
+    "llama_custom_sdpa_default": {
+      "delegated": 0,
+      "non_delegated": 32
+    },
+    "lt": {
+      "delegated": 0,
+      "non_delegated": 65
+    },
+    "sym_size": {
+      "delegated": 0,
+      "non_delegated": 1
+    },
+    "Total": {
+      "delegated": 2340,
+      "non_delegated": 5368
+    }
+  },
+  "latency": null,
+  "latency_note": "not measured (no Android device; pip runtime lacks llama custom ops)",
+  "conditions": "RunPod community RTX 3090 pod (Xeon Gold 6138 host), executorch 1.6.0, torch 2.15.0+cu132, transformers 4.57.6; ET: max_seq/context 2048, KV cache, sdpa_with_kv_cache, XNNPACK extended_ops, model_class llama3 with converted checkpoint (export/executorch/convert_mobile.py)",
+  "caveat": "ET 1.6 llama transformer does not apply normalize_tok_embeddings or output_soft_cap_temp in forward; both dropped in this export"
+}

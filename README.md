@@ -38,4 +38,4 @@ accuracy loss, model size, and CPU latency.
 
 ## Status
 
-Phase 0+1 done for Qwen3-0.6B (ExecuTorch XNNPACK bf16 coverage 22.6%, 8da4w 56.7%, 407MB; ONNX fp32/int8 measured). Qwen3-1.7B ONNX done, ExecuTorch export timed out. Phases 2-4 blocked on gated Mobile weights; analysis written. See docs/experiments/.
+Phase 0+1 done for Qwen3-0.6B (ExecuTorch XNNPACK bf16 coverage 22.6%, 8da4w 56.7%, 407MB; ONNX fp32/int8 measured) and Qwen3-1.7B bf16 (22.59%, 3.44GB; 8da4w terminated unfinished). Phases 2-4 done 2026-12-17 with gated Mobile weights on a RunPod pod: MobileLLM-R1-950M ET bf16 22.86% / 8da4w 56.13% (614MB), MobileMoE-S official .pte dissected (204 XNNPACK subgraphs; heavy ops are portable torchao/llama custom kernels) and reproduced byte-identically from the official export script, MobileLLM-R2-2.5B ET bf16 30.36% / 8da4w 62.34% (514-516 subgraphs; embedding-norm/soft-cap gap in ET 1.6 noted). ONNX export failed for all three Mobile models under both the dynamo and legacy exporters (complex RoPE, data-dependent MoE routing, rms_norm) — failure modes recorded per phase. No on-device latency measured anywhere. See docs/experiments/.

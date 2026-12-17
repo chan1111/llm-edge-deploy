@@ -1,0 +1,14 @@
+{
+  "dim": 1536,
+  "n_layers": 22,
+  "n_heads": 24,
+  "n_kv_heads": 6,
+  "head_dim": 64,
+  "vocab_size": 128256,
+  "hidden_dim": 6144,
+  "norm_eps": 1e-05,
+  "rope_theta": 8000000.0,
+  "use_qk_norm": true,
+  "qk_norm_affine": false,
+  "qk_norm_before_rope": false
+}

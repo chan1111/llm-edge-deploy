@@ -1,0 +1,23 @@
+{
+  "dim": 2048,
+  "n_layers": 32,
+  "n_heads": 32,
+  "n_kv_heads": 8,
+  "head_dim": 64,
+  "vocab_size": 202048,
+  "hidden_dim": 8192,
+  "norm_eps": 1e-05,
+  "rope_theta": 10000000.0,
+  "use_qk_norm": true,
+  "qk_norm_affine": false,
+  "qk_norm_before_rope": false,
+  "scale_query_by": 5.4730064863875,
+  "use_attn_o_gate": true,
+  "use_attn_o_norm": true,
+  "use_residual_gate": true,
+  "use_ffn_learnable_scales": true,
+  "norm_zero_centered_gamma": true,
+  "normalize_tok_embeddings": true,
+  "output_soft_cap_temp": 20.0,
+  "output_norm_gain_center_type": "zero"
+}

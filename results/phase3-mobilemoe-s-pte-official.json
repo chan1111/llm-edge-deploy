@@ -1,0 +1,46 @@
+{
+  "model": "facebook/MobileMoE-S-PTE (INT4 QAT, 272M active / 1.3B total)",
+  "route": "executorch (official model.pte, Android arm64 CPU)",
+  "executorch": "1.6.0",
+  "file_bytes": 953349776,
+  "sha256": "65bb4ba7986b92baa4d49b04ae69be684a41368f1fde34a0fc5105ed61b534fa",
+  "forward_plan": {
+    "name": "forward",
+    "delegated_subgraphs": 204,
+    "delegate_backends": {
+      "XnnpackBackend": 204
+    },
+    "delegate_calls": 204,
+    "portable_kernel_calls": 812,
+    "portable_ops": {
+      "executorch_prim::et_view.default": 262,
+      "torchao::_linear_8bit_act_4bit_weight.out": 141,
+      "aten::slice_copy.Tensor_out": 82,
+      "aten::mean.out": 81,
+      "aten::squeeze_copy.dims_out": 80,
+      "aten::select_copy.int_out": 42,
+      "aten::_local_scalar_dense.": 41,
+      "llama::update_cache.out": 40,
+      "llama::custom_sdpa.out": 20,
+      "llama::quantized_moe_ffn.out": 20,
+      "aten::sym_size.int": 1,
+      "torchao::_shared_embedding_4bit.out": 1,
+      "executorch_prim::add.Scalar": 1
+    },
+    "non_const_buffer_sizes": [
+      0,
+      353402944
+    ]
+  },
+  "reproduce": {
+    "script": "export_pte.py from facebook/MobileMoE-S-PTE",
+    "seconds": 246.4,
+    "file_bytes": 953349776,
+    "sha256": "65bb4ba7986b92baa4d49b04ae69be684a41368f1fde34a0fc5105ed61b534fa",
+    "byte_identical_to_official": true
+  },
+  "coverage_note": "delegated-node count inside XNNPACK subgraphs is not visible in the .pte; portable kernel calls and subgraph count are from bench/pte_inspect.py",
+  "latency": null,
+  "latency_note": "not measured (no Android device)",
+  "conditions": "RunPod community RTX 3090 pod (Xeon Gold 6138 host), executorch 1.6.0, torch 2.15.0+cu132, transformers 4.57.6; ET: max_seq/context 2048, KV cache, sdpa_with_kv_cache, XNNPACK extended_ops, model_class llama3 with converted checkpoint (export/executorch/convert_mobile.py)"
+}

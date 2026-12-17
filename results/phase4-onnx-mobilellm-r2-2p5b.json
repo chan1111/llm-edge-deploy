@@ -1,0 +1,16 @@
+{
+  "model": "facebook/MobileLLM-R2-2.5B",
+  "route": "onnx",
+  "ok": false,
+  "dynamo_exporter": {
+    "ok": false,
+    "wall_seconds": 56.6,
+    "error": "ConversionError: Failed to convert the exported program to an ONNX model. \u001b[96mThis is step 3/3\u001b[0m of exporting the model to ONNX. Next steps:\n- If there is a missing ONNX function, implement it and register it to the registry.\n- If there is an internal error during ONNX conversion, debug the error and submit a PR to PyTorch.\n- Create an error report with `torch.onnx.export(..., report=True)`, and save the ExportedProgram as a pt2 file. Create an issue in the PyTorch GitHub repository against the \u001b[96m*onnx*\u001b[0m component. Attach the error report and the pt2 model.\n\n## Exception summary\n\n<class 'torch.onnx._internal.exporter._errors.DispatchError'>: No ONNX function found for <OpOverload(op='aten.index', overload='Tensor')>. Failure message: No decompositions registered for the complex-valued input\n⬆️\n<class 'torch.onnx._internal.exporter._errors.ConversionError'>: Error when translating node %index : [num_users=64] = call_function[target=torch.ops.aten.index.Tensor](args = (%c_m__freqs_cis, [%expand]), kwargs = {}). See the stack trace for more information.\n\n(Refer to the full stack trace above for more information.)"
+  },
+  "legacy_exporter": {
+    "ok": false,
+    "wall_seconds": 37.8,
+    "error": "UnsupportedOperatorError: Exporting the operator 'aten::rms_norm' to ONNX opset version 18 is not supported"
+  },
+  "conditions": "fp32, eager attention, no KV cache, opset 18, seq16 dummy; torch 2.15.0+cu132, transformers 4.57.6, RunPod pod CPU"
+}

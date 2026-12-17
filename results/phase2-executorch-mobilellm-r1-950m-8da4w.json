@@ -1,0 +1,150 @@
+{
+  "model": "facebook/MobileLLM-R1-950M",
+  "route": "executorch-xnnpack",
+  "dtype": "fp32+8da4w",
+  "executorch": "1.6.0",
+  "total_ops": 3706,
+  "delegated_ops": 2080,
+  "non_delegated_ops": 1626,
+  "coverage_pct": 56.13,
+  "subgraphs": 268,
+  "file_bytes": 614132096,
+  "activation_memory_bytes": 302434112,
+  "export_seconds": 1161.8,
+  "portable_kernel_calls": 603,
+  "portable_ops": {
+    "executorch_prim::et_view.default": 176,
+    "aten::slice_copy.Tensor_out": 90,
+    "aten::mean.out": 89,
+    "aten::squeeze_copy.dims_out": 88,
+    "aten::select_copy.int_out": 46,
+    "aten::_local_scalar_dense.": 45,
+    "llama::update_cache.out": 44,
+    "llama::custom_sdpa.out": 22,
+    "aten::sym_size.int": 1,
+    "quantized_decomposed::embedding_4bit.dtype_out": 1,
+    "executorch_prim::add.Scalar": 1
+  },
+  "op_table": {
+    "_assert_scalar": {
+      "delegated": 0,
+      "non_delegated": 180
+    },
+    "_local_scalar_dense": {
+      "delegated": 0,
+      "non_delegated": 67
+    },
+    "add": {
+      "delegated": 0,
+      "non_delegated": 45
+    },
+    "aten_add_tensor": {
+      "delegated": 177,
+      "non_delegated": 0
+    },
+    "aten_cat_default": {
+      "delegated": 44,
+      "non_delegated": 0
+    },
+    "aten_linear_default": {
+      "delegated": 155,
+      "non_delegated": 0
+    },
+    "aten_mean_dim": {
+      "delegated": 0,
+      "non_delegated": 89
+    },
+    "aten_mul_tensor": {
+      "delegated": 443,
+      "non_delegated": 0
+    },
+    "aten_permute_copy_default": {
+      "delegated": 88,
+      "non_delegated": 0
+    },
+    "aten_rsqrt_default": {
+      "delegated": 89,
+      "non_delegated": 0
+    },
+    "aten_select_copy_int": {
+      "delegated": 0,
+      "non_delegated": 68
+    },
+    "aten_sigmoid_default": {
+      "delegated": 22,
+      "non_delegated": 0
+    },
+    "aten_slice_copy_tensor": {
+      "delegated": 0,
+      "non_delegated": 90
+    },
+    "aten_squeeze_copy_dims": {
+      "delegated": 0,
+      "non_delegated": 88
+    },
+    "aten_sub_tensor": {
+      "delegated": 44,
+      "non_delegated": 0
+    },
+    "aten_unsqueeze_copy_default": {
+      "delegated": 88,
+      "non_delegated": 0
+    },
+    "aten_view_copy_default": {
+      "delegated": 0,
+      "non_delegated": 220
+    },
+    "auto_functionalized_v2": {
+      "delegated": 0,
+      "non_delegated": 44
+    },
+    "ge": {
+      "delegated": 0,
+      "non_delegated": 45
+    },
+    "getitem": {
+      "delegated": 310,
+      "non_delegated": 531
+    },
+    "le": {
+      "delegated": 0,
+      "non_delegated": 90
+    },
+    "llama_custom_sdpa_default": {
+      "delegated": 0,
+      "non_delegated": 22
+    },
+    "lt": {
+      "delegated": 0,
+      "non_delegated": 45
+    },
+    "quantized_decomposed_embedding_4bit_dtype": {
+      "delegated": 0,
+      "non_delegated": 1
+    },
+    "sym_size": {
+      "delegated": 0,
+      "non_delegated": 1
+    },
+    "torchao_choose_qparams_affine_default": {
+      "delegated": 155,
+      "non_delegated": 0
+    },
+    "torchao_dequantize_affine_default": {
+      "delegated": 310,
+      "non_delegated": 0
+    },
+    "torchao_quantize_affine_default": {
+      "delegated": 155,
+      "non_delegated": 0
+    },
+    "Total": {
+      "delegated": 2080,
+      "non_delegated": 1626
+    }
+  },
+  "latency": null,
+  "latency_note": "not measured (no Android device; pip runtime lacks llama custom ops)",
+  "conditions": "RunPod community RTX 3090 pod (Xeon Gold 6138 host), executorch 1.6.0, torch 2.15.0+cu132, transformers 4.57.6; ET: max_seq/context 2048, KV cache, sdpa_with_kv_cache, XNNPACK extended_ops, model_class llama3 with converted checkpoint (export/executorch/convert_mobile.py)",
+  "quantization": "8da4w group128 embedding 4,32"
+}

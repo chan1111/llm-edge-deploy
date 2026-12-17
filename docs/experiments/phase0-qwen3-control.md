@@ -66,3 +66,13 @@ ONNX 1.7B fp32：6.89 GB、2450 節點、forward 中位約 2.85 s（pod CPU、se
 ET 1.7B bf16/8da4w export 在 pod CPU 上逾時未完成（依賴缺失修了三輪後
 8da4w 跑滿 timeout），誠實記錄為未完成；0.6B 的 ET 結論不自動外推到 1.7B。
 Pod 已 terminate，總花費 US$0.39（餘額 9.09 → 8.70），遠低於 US$9 上限。
+
+### ET 1.7B 補測（2026-12-17，Phase 2–4 的 pod 順手跑）
+
+bf16 export 成功：覆蓋率 1012/4480 = 22.59%、226 子圖、
+.pte 3,442,314,704 B、activation memory 353 MB、export 443 s。
+節點數與 0.6B 完全相同（兩者都是 28 層），覆蓋率也相同——
+partition 型態由層數與架構決定，不由寬度決定。
+8da4w 在量化+lowering 跑了 27 分鐘仍未完成（pod host load 高），
+為優先完成 Mobile 階段而主動終止，未取得數字，不假裝完成。
+原始數據：`results/phase0-executorch-qwen3-1_7b-bf16.json`。
