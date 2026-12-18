@@ -124,11 +124,13 @@ records: `docs/experiments/phase6-latency-accuracy-pareto.md` and
    for 8da4w. Pareto: g32 = 435 MB, ppl +5.4%, 17.5 ms/token;
    g128 = 408 MB, ppl +48.8%, 15.7 ms/token. g32 costs 27 MB to cut
    the perplexity loss from +49% to +5%.
+
+   ![Quantization Pareto: perplexity loss vs. artifact size by group size](docs/assets/quantization_pareto.svg)
 10. **The same 8da4w recipe costs MobileLLM-R1 far more.** R1 g32
     still loses +92.6% perplexity (top-1 52.7%); g128 loses +296.7%.
-    Group size does not transfer across models, and the root cause
-    (4-bit tied embedding vs. activation quantization) is not yet
-    isolated. The rescued ONNX fp32 graph scores top-1 100% on the
+    Group size does not transfer across models. Phase 7 isolated
+    the root cause: MLP `down_proj` weight quantization, not the
+    tied embedding (finding 13). The rescued ONNX fp32 graph scores top-1 100% on the
     same set, so the loss is on the quantized-artifact side.
 11. **ONNX rescue: the blocker was complex RoPE, and it costs 31
     lines.** Rewriting R1's complex-valued RoPE as real-valued
@@ -149,6 +151,49 @@ records: `docs/experiments/phase6-latency-accuracy-pareto.md` and
     coverage numbers stand, but it cannot be deployed or used for
     latency/accuracy measurement. Fix = patch the ExecuTorch llama
     transformer forward, or wait for upstream.
+
+### Phase 7: R1 quantization root cause, decode-context profiling (2026-12-18)
+
+Phase 7 closed the two open Phase 6 questions with local, zero-spend
+experiments. Full records: `docs/experiments/phase7-r1-quant-loss.md`
+and `docs/experiments/phase7-decode-context.md`.
+
+13. **R1's quantization loss is MLP `down_proj`, not the embedding.**
+    Fake-quant simulation on the HF fp32 model (torchao HQQ int4,
+    same algorithm as the ET export) reproduces ~84% of the ET
+    perplexity delta (g32 simulated +77.9% vs. measured +92.6%).
+    Quantizing only `down_proj` at g32 already costs +40.9%
+    perplexity (MLP overall +45.7%); the tied embedding alone costs
+    +5.2%, all on the input side. `down_proj` input activations
+    have extreme outliers (max/RMS median 104, kurtosis ~1863 vs.
+    ~12–25 / 11–35 for other classes), amplifying both weight and
+    activation quantization error. Qwen3-0.6B has no single
+    dominant class under the same method. Mixed precision (keep
+    `down_proj` at higher precision) is the implied fix, not yet
+    validated end-to-end.
+
+    ![R1 per-class quantization sensitivity](docs/assets/phase7_r1_quant_loss.svg)
+
+14. **The decode-context jump was a host artifact, not a kernel
+    threshold.** Phase 6 saw decode jump 4x between context 256
+    and 512. Five independent measurements (interleaved sweep,
+    sequential protocol, isolated-kernel microbenchmark, ETDump
+    op share, single-core control) agree: per-token CPU work grows
+    linearly with context (slope 0.104 ms/context-token, R²=0.989,
+    no breakpoint), dominated by portable fp32 `custom_sdpa`
+    reading the KV cache (17.6% → 78.0% of op time from context
+    128 → 1024; `update_cache` flat at 0.1%, full-cache-copy
+    hypothesis refuted). Wall-clock samples are bimodal under the
+    shared host's CPU quota; the median flips when the slow mode
+    crosses 50%, and the flip point moves with load — that flip
+    was the Phase 6 "jump". The real cost driver is KV-cache
+    bandwidth (117 MB/token read at context 512, fp32), so the
+    optimization direction is KV quantization or getting sdpa
+    into the delegate, not chasing a cache-size threshold.
+
+    ![Decode cost vs. context: CPU work is linear, wall median flips](docs/assets/phase7_decode_context.svg)
+
+    ![Per-op share of decode time vs. context](docs/assets/phase7_decode_op_share.svg)
 
 ## Honesty notes
 
@@ -173,8 +218,8 @@ records: `docs/experiments/phase6-latency-accuracy-pareto.md` and
 All phases measured; see **Results** above and `docs/experiments/` for
 per-phase records. Remaining gaps: no on-device (phone/NPU) latency
 anywhere (Phase 6 latency is shared-x86-host relative numbers),
-perplexity measured only on a small 16-prompt set, R1 quantization
-loss root cause not isolated, R2 artifact numerically wrong until
+perplexity measured only on a small 16-prompt set, R1 mixed-precision
+fix implied by Phase 7 not yet validated, R2 artifact numerically wrong until
 the ExecuTorch forward is patched, Qwen3-1.7B 8da4w export terminated
 unfinished (bf16 done: 22.59%, 3.44 GB), MiniCPM5 QNN compile
 blocked on host RAM.

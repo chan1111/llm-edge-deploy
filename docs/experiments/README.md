@@ -13,3 +13,5 @@ Phase 5 (LiteRT-LM + QNN + llama.cpp): `phase5-litert-qnn.md`,
 design in `../phase5-design.zh-TW.md`.
 Phase 6 (correctness / latency / quantization Pareto / ONNX rescue):
 `phase6-latency-accuracy-pareto.md`, `phase6-onnx-rescue.md`.
+Phase 7 (R1 quantization root cause / decode-context profiling):
+`phase7-r1-quant-loss.md`, `phase7-decode-context.md`.

@@ -36,6 +36,8 @@ help:
 
 charts:
 	$(PYTHON) bench/make_charts.py
+	$(PYTHON) bench/make_phase7_charts.py
+	$(PYTHON) bench/make_phase7_decode_charts.py
 
 validate:
 	$(PYTHON) bench/validate_results.py
