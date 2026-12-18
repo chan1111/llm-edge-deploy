@@ -1,0 +1,16 @@
+{"id": "en-01", "lang": "en", "text": "The capital of France is"}
+{"id": "en-02", "lang": "en", "text": "Photosynthesis is the process by which plants convert sunlight, water, and carbon dioxide into"}
+{"id": "en-03", "lang": "en", "text": "def quicksort(arr):\n    if len(arr) <= 1:\n        return arr\n    pivot = arr[len(arr) // 2]\n    left = [x for x in arr if x < pivot]\n    middle = [x for x in arr if x == pivot]\n    right = [x for x in arr if x > pivot]\n    return"}
+{"id": "en-04", "lang": "en", "text": "The quarterly earnings report showed revenue growth of twelve percent year over year, driven primarily by"}
+{"id": "en-05", "lang": "en", "text": "To make a good omelette, first whisk three eggs with a pinch of salt, then heat butter in a pan over medium heat and"}
+{"id": "en-06", "lang": "en", "text": "In a small village nestled between two mountains, there lived an old clockmaker who"}
+{"id": "en-07", "lang": "en", "text": "The transformer architecture relies on self-attention, which allows each token to attend to"}
+{"id": "en-08", "lang": "en", "text": "Interest rates were raised by the central bank in response to persistent inflation, which economists attributed to"}
+{"id": "zh-01", "lang": "zh-TW", "text": "台灣的首都台北是一個"}
+{"id": "zh-02", "lang": "zh-TW", "text": "機器學習模型的推論速度主要受到記憶體頻寬限制，因為"}
+{"id": "zh-03", "lang": "zh-TW", "text": "昨天下午我去市場買了青菜、水果和一條魚，回家之後"}
+{"id": "zh-04", "lang": "zh-TW", "text": "這支手機搭載了最新的處理器，效能比上一代提升了百分之三十，電池續航也"}
+{"id": "zh-05", "lang": "zh-TW", "text": "教授在課堂上解釋，量子計算與傳統計算最大的差別在於"}
+{"id": "zh-06", "lang": "zh-TW", "text": "公司今年的營收成長主要來自海外市場，其中又以"}
+{"id": "zh-07", "lang": "zh-TW", "text": "要煮一碗好吃的牛肉麵，湯頭的關鍵在於"}
+{"id": "zh-08", "lang": "zh-TW", "text": "人工智慧代理可以自主規劃任務、呼叫工具，並且根據執行結果"}

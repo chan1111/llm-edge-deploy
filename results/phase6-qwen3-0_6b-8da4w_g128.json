@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-17",
+  "model": "Qwen/Qwen3-0.6B",
+  "route": "executorch-xnnpack",
+  "status": "ok",
+  "config": {
+    "dtype": "fp32",
+    "quantization": "8da4w group128 embedding 4,32",
+    "max_seq_len": 2048
+  },
+  "versions": {
+    "executorch": "1.6.0",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.57.6",
+    "onnxruntime": "1.32.0"
+  },
+  "conditions": "local x86 host (4 vCPU visible, shared CPU quota ~1.5 cores, ~8GB RAM), executorch 1.6.0 pip runtime with custom_ops imported, warmup 2 + reps 5 median, prompt 128 / gen 64 unless stated; host shared with other Phase 6 work (loadavg 0.5-3.4), so absolute latency is contended/relative, not phone numbers",
+  "partition": null,
+  "size": {
+    "file_bytes": 407559168
+  },
+  "accuracy": {
+    "reference": "hf-float32",
+    "top1_agreement": 0.706081081081081,
+    "logit_cosine": 0.9499697461724281,
+    "logit_max_abs_diff": 10.20479965209961,
+    "perplexity": 37.12023572320677,
+    "perplexity_reference": 24.948411407178874,
+    "perplexity_delta_pct": 48.787973379842,
+    "positions": 296,
+    "prompts": 16
+  },
+  "caveats": [
+    "latency rerun in lat_qwen06_8da4w_g128_p128.json raw; see phase6 doc"
+  ],
+  "latency": {
+    "ttft_ms_median": 489.14277299991227,
+    "decode_ms_per_token_median": 15.678599999773724,
+    "decode_tok_s": 63.7812049554445,
+    "rss_peak_bytes": 1318817792,
+    "threads": 4,
+    "prompt_tokens": 128,
+    "gen_tokens": 64,
+    "repetitions": 5,
+    "load_s": 3.6076366859997506
+  }
+}

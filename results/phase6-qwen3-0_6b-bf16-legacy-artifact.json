@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-17",
+  "model": "Qwen/Qwen3-0.6B",
+  "route": "executorch-xnnpack",
+  "status": "partial",
+  "config": {
+    "dtype": "bf16",
+    "quantization": null,
+    "params": "legacy params missing rope_theta/use_hf_rope/qk_norm_before_rope"
+  },
+  "versions": {
+    "executorch": "1.6.0",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.57.6",
+    "onnxruntime": "1.32.0"
+  },
+  "conditions": "local x86 host (4 vCPU visible, shared CPU quota ~1.5 cores, ~8GB RAM), executorch 1.6.0 pip runtime with custom_ops imported, warmup 2 + reps 5 median, prompt 128 / gen 64 unless stated; host shared with other Phase 6 work (loadavg 0.5-3.4), so absolute latency is contended/relative, not phone numbers",
+  "partition": null,
+  "size": {
+    "file_bytes": 1193264208
+  },
+  "latency": {
+    "ttft_ms_median": 68324.12256099997,
+    "decode_ms_per_token_median": 674.5749480000995,
+    "decode_tok_s": 1.4824149680694227,
+    "rss_peak_bytes": 1897660416,
+    "threads": 4,
+    "prompt_tokens": 128,
+    "gen_tokens": 64,
+    "repetitions": 5,
+    "load_s": 0.28495564400009243
+  },
+  "accuracy": {
+    "reference": "hf-float32",
+    "top1_agreement": 0.5777027027027027,
+    "logit_cosine": 0.8837599642574787,
+    "logit_max_abs_diff": 18.905845642089844,
+    "perplexity": 97.45380361878934,
+    "perplexity_reference": 24.948411407178874,
+    "perplexity_delta_pct": 290.6212785586305,
+    "positions": 296,
+    "prompts": 16
+  },
+  "caveats": [
+    "LEGACY Phase 0 artifact: numerics wrong (RoPE style/theta + QK-norm order), accuracy numbers document the bug, not bf16 quality",
+    "bf16 decode 675ms/token vs 8da4w ~17ms: matmul not delegated in bf16 config"
+  ]
+}

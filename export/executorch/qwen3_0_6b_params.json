@@ -1,1 +1,1 @@
-{"dim": 1024, "n_layers": 28, "n_heads": 16, "n_kv_heads": 8, "vocab_size": 151936, "hidden_dim": 3072, "head_dim": 128, "norm_eps": 1e-06, "use_qk_norm": true}
+{"dim":1024,"head_dim":128,"hidden_dim":3072,"n_heads":16,"n_kv_heads":8,"n_layers":28,"norm_eps":1e-6,"qk_norm_affine":true,"qk_norm_before_rope":true,"rope_theta":1000000.0,"use_hf_rope":true,"use_qk_norm":true,"vocab_size":151936}

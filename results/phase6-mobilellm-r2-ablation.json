@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-17",
+  "model": "facebook/MobileLLM-R2-2.5B",
+  "route": "hf-reference-ablation",
+  "status": "ok",
+  "config": {
+    "dtype": "bfloat16"
+  },
+  "versions": {
+    "executorch": "1.6.0",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.57.6",
+    "onnxruntime": "1.32.0"
+  },
+  "conditions": "local x86 host (4 vCPU visible, shared CPU quota ~1.5 cores, ~8GB RAM), executorch 1.6.0 pip runtime with custom_ops imported, warmup 2 + reps 5 median, prompt 128 / gen 64 unless stated; host shared with other Phase 6 work (loadavg 0.5-3.4), so absolute latency is contended/relative, not phone numbers",
+  "partition": null,
+  "size": {},
+  "latency": null,
+  "latency_note": "reference ablation, no artifact latency",
+  "accuracy": {
+    "reference": "hf-bf16 full model",
+    "top1_agreement": 0.06418918918918919,
+    "perplexity": 6073382.227916308,
+    "perplexity_reference": 149.51242787478034
+  },
+  "ablation": {
+    "model": "facebook/MobileLLM-R2-2.5B",
+    "dtype": "bfloat16",
+    "prompts": 16,
+    "prompt_tokens_total": 312,
+    "config_toggles_found": {
+      "output_soft_cap_temp": 20.0,
+      "normalize_tok_embeddings": true
+    },
+    "no_soft_cap": {
+      "top1_agreement_vs_full": 1.0,
+      "logit_cosine_final_mean": 0.9997315816581249,
+      "logit_max_abs_diff_max": 36.39374542236328,
+      "perplexity": 446.4542782273679,
+      "perplexity_full": 149.51242787478034
+    },
+    "no_embedding_norm": {
+      "top1_agreement_vs_full": 0.06418918918918919,
+      "logit_cosine_final_mean": -0.5142574761994183,
+      "logit_max_abs_diff_max": 32.92469024658203,
+      "perplexity": 838375.7502129691,
+      "perplexity_full": 149.51242787478034
+    },
+    "neither": {
+      "top1_agreement_vs_full": 0.06418918918918919,
+      "logit_cosine_final_mean": -0.510828988160938,
+      "logit_max_abs_diff_max": 36.28491973876953,
+      "perplexity": 6073382.227916308,
+      "perplexity_full": 149.51242787478034
+    }
+  },
+  "caveats": [
+    "ET 1.6 export drops embedding norm + soft cap; neither-ablation is what the .pte computes before quantization",
+    "embedding-norm removal alone: top1 6.4% vs full; soft-cap removal alone: top1 100% but ppl 149.5->446.5",
+    "full-model ppl 149.5 on this prompt set is high in absolute terms; relative ablation is the claim"
+  ]
+}

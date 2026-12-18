@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-17",
+  "model": "facebook/MobileLLM-R1-950M",
+  "route": "executorch-xnnpack",
+  "status": "ok",
+  "config": {
+    "dtype": "fp32",
+    "quantization": "8da4w group128 embedding 4,32",
+    "max_seq_len": 2048
+  },
+  "versions": {
+    "executorch": "1.6.0",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.57.6",
+    "onnxruntime": "1.32.0"
+  },
+  "conditions": "local x86 host (4 vCPU visible, shared CPU quota ~1.5 cores, ~8GB RAM), executorch 1.6.0 pip runtime with custom_ops imported, warmup 2 + reps 5 median, prompt 128 / gen 64; host shared with other Phase 6 work, absolute latency contended/relative, not phone numbers",
+  "partition": {
+    "total_ops": 3706,
+    "delegated_ops": 2080,
+    "subgraphs": 268,
+    "coverage_pct": 56.13
+  },
+  "size": {
+    "file_bytes": 614132096
+  },
+  "latency": {
+    "ttft_ms_median": 619.0589160005402,
+    "decode_ms_per_token_median": 18.081852000250365,
+    "decode_tok_s": 55.304069516007196,
+    "rss_peak_bytes": 1258856448,
+    "threads": 4,
+    "prompt_tokens": 128,
+    "gen_tokens": 64,
+    "repetitions": 5,
+    "load_s": 2.543267109000226
+  },
+  "accuracy": {
+    "reference": "hf-float32",
+    "top1_agreement": 0.38028169014084506,
+    "logit_cosine": 0.9368390366435051,
+    "logit_max_abs_diff": 29.787090301513672,
+    "perplexity": 613.9625756472834,
+    "perplexity_reference": 154.77345967599783,
+    "perplexity_delta_pct": 296.68466217176405,
+    "positions": 355,
+    "prompts": 16
+  },
+  "caveats": [
+    "re-exported locally from gated weights in models/ (not redistributed); g128 file_bytes identical to Phase 2 pod export (614132096)",
+    "ONNX fp32 rescued artifact scores top1 100% / ppl delta ~0 on same set, so ET loss is quantization/artifact-side",
+    "reference ppl 154.8 absolute is high on this prompt set; relative delta is the claim"
+  ]
+}

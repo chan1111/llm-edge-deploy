@@ -1,0 +1,28 @@
+# Qwen3-0.6B ExecuTorch/XNNPACK export (Phase 6: checked in for reproduce).
+# Weights: HF cache must already contain Qwen/Qwen3-0.6B (offline).
+# Override group size: quantization.group_size=32|64|128|256
+# Override qmode: quantization.qmode=8da4w|int8|4w
+# Output name: export.output_name=qwen3_0_6b_xnnpack_8da4w_g128
+# Run from repo root; .pte lands in export.output_dir (default ".").
+base:
+  model_class: qwen3_0_6b
+  params: export/executorch/qwen3_0_6b_params.json
+export:
+  output_dir: models/phase6_raw
+  output_name: qwen3_0_6b_xnnpack_8da4w_g128
+  max_seq_length: 2048
+  max_context_length: 2048
+model:
+  use_sdpa_with_kv_cache: true
+  use_kv_cache: true
+  dtype_override: fp32
+quantization:
+  qmode: 8da4w
+  group_size: 128
+  embedding_quantize: 4,32
+backend:
+  xnnpack:
+    enabled: true
+    extended_ops: true
+debug:
+  verbose: true

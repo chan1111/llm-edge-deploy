@@ -101,6 +101,55 @@ SM8750 `compile_only` partition/size only. Full record:
    from community pre-converted LiteRT/GGUF artifacts only; no QNN
    recipe exists for them.
 
+### Phase 6: correctness, latency, quantization Pareto, ONNX rescue (2026-12-17)
+
+Phase 6 measured what export success does not guarantee: numerical
+correctness vs. an HF reference (16-prompt EN/zh-TW set, ~296
+teacher-forcing positions), ExecuTorch CPU latency, and a quantization
+group-size sweep. Latency is a shared x86 host (relative numbers under
+contention, not phone numbers); no on-device numbers exist. Full
+records: `docs/experiments/phase6-latency-accuracy-pareto.md` and
+`docs/experiments/phase6-onnx-rescue.md`.
+
+8. **Export success is not correctness.** The Phase 0/1 Qwen3 artifacts
+   had wrong RoPE params (`rope_theta`, interleaved vs. rotate_half,
+   QK-norm order all at defaults): top-1 agreement vs. HF was 57.8%,
+   perplexity +291%, while the ONNX fp32 control scored 100%. The
+   accuracy harness caught it; coverage numbers were unaffected
+   (same graph shape), output-quality claims were not. Fixed params
+   are in `export/executorch/qwen3_0_6b_params.json`.
+9. **Quantization is a ~40x decode speed difference, and group size
+   is a 10x accuracy difference.** Qwen3-0.6B bf16 decode 674.6
+   ms/token (matmuls fall back to portable kernels) vs. ~16 ms/token
+   for 8da4w. Pareto: g32 = 435 MB, ppl +5.4%, 17.5 ms/token;
+   g128 = 408 MB, ppl +48.8%, 15.7 ms/token. g32 costs 27 MB to cut
+   the perplexity loss from +49% to +5%.
+10. **The same 8da4w recipe costs MobileLLM-R1 far more.** R1 g32
+    still loses +92.6% perplexity (top-1 52.7%); g128 loses +296.7%.
+    Group size does not transfer across models, and the root cause
+    (4-bit tied embedding vs. activation quantization) is not yet
+    isolated. The rescued ONNX fp32 graph scores top-1 100% on the
+    same set, so the loss is on the quantized-artifact side.
+11. **ONNX rescue: the blocker was complex RoPE, and it costs 31
+    lines.** Rewriting R1's complex-valued RoPE as real-valued
+    cos/sin (algebraically identical; full-model logit max|Δ|
+    1.28e-04, top-1 13/13) lets the dynamo exporter produce an fp32
+    ONNX graph (1,864 nodes, 3.80 GB, no KV cache). This corrects
+    finding 3's wording: "ONNX failed" holds for the unmodified
+    model; the real cost is a 31-line rewrite plus an fp32 graph,
+    which is not yet a deployable artifact (quantization and a
+    KV-cache graph are separate work). R2's `rms_norm` already
+    decomposes on the dynamo path; only RoPE remains there, untested
+    due to host RAM.
+12. **R2's dropped embedding norm is load-bearing.** Ablating the
+    reference: removing the logit soft cap keeps top-1 at 100%
+    (perplexity 149.5 → 446.5); removing the embedding norm drops
+    top-1 vs. full model to 6.4%. The Phase 4 `.pte` therefore
+    computes a different function, not an approximation — its
+    coverage numbers stand, but it cannot be deployed or used for
+    latency/accuracy measurement. Fix = patch the ExecuTorch llama
+    transformer forward, or wait for upstream.
+
 ## Honesty notes
 
 - CPU numbers are measured locally (ExecuTorch XNNPACK vs. ONNX Runtime CPU EP).
@@ -123,6 +172,9 @@ SM8750 `compile_only` partition/size only. Full record:
 
 All phases measured; see **Results** above and `docs/experiments/` for
 per-phase records. Remaining gaps: no on-device (phone/NPU) latency
-anywhere, wikitext perplexity unmeasured (accuracy is literal-output
-consistency only), Qwen3-1.7B 8da4w export terminated unfinished
-(bf16 done: 22.59%, 3.44 GB), MiniCPM5 QNN compile blocked on host RAM.
+anywhere (Phase 6 latency is shared-x86-host relative numbers),
+perplexity measured only on a small 16-prompt set, R1 quantization
+loss root cause not isolated, R2 artifact numerically wrong until
+the ExecuTorch forward is patched, Qwen3-1.7B 8da4w export terminated
+unfinished (bf16 done: 22.59%, 3.44 GB), MiniCPM5 QNN compile
+blocked on host RAM.

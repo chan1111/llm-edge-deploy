@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-17",
+  "model": "facebook/MobileLLM-R1-950M",
+  "route": "onnxruntime-cpu-ep",
+  "status": "ok",
+  "config": {
+    "dtype": "float32",
+    "quantization": null,
+    "exporter": "dynamo",
+    "opset": 18,
+    "attn_implementation": "eager",
+    "kv_cache": false,
+    "dummy_shape": [
+      1,
+      16
+    ],
+    "dynamic_axes": [
+      "batch",
+      "seq"
+    ],
+    "rope": "real-valued cos/sin monkeypatch (export/onnx/rescue_r1_rope.py)",
+    "max_seq_len": null
+  },
+  "versions": {
+    "torch": "2.15.0+cpu",
+    "transformers": "4.57.6",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.32.0"
+  },
+  "conditions": "local x86 host (AMD EPYC 9D25, 4 vCPU visible, shared CPU quota), fp32, eager attention, no KV cache, opset 18, dynamo exporter, dummy seq16; ORT CPU EP intra-op threads=4, ORT_ENABLE_ALL, cpu_mem_arena/mem_pattern disabled, prompt 13 tokens, warmup 2 + reps 5. Host was shared with other Phase 6 workstreams during all stages (loadavg 1.8-5.2); latency is therefore an upper-bound/contended measurement, not a clean benchmark. x86 numbers are relative, not phone numbers.",
+  "partition": {
+    "total_ops": 1864,
+    "delegated_ops": 1864,
+    "subgraphs": 1,
+    "coverage_pct": 100.0,
+    "portable_kernel_calls": null,
+    "fallback_ops": {},
+    "op_type_counts": {
+      "Mul": 376,
+      "Add": 200,
+      "MatMul": 200,
+      "Reshape": 181,
+      "Unsqueeze": 141,
+      "Transpose": 112,
+      "Gather": 91,
+      "Pow": 89,
+      "ReduceMean": 89,
+      "Sqrt": 89,
+      "Reciprocal": 89,
+      "Concat": 48,
+      "Expand": 47,
+      "Sub": 46,
+      "Softmax": 22,
+      "Sigmoid": 22,
+      "Slice": 3,
+      "Cast": 3,
+      "Shape": 2,
+      "Equal": 2,
+      "And": 2,
+      "Squeeze": 1,
+      "Range": 1,
+      "Not": 1,
+      "CumSum": 1,
+      "LessOrEqual": 1,
+      "Max": 1,
+      "GatherND": 1,
+      "Where": 1,
+      "Cos": 1,
+      "Sin": 1
+    }
+  },
+  "size": {
+    "file_bytes": 3802839810,
+    "onnx_file_bytes": 4096770,
+    "external_data_files": [
+      {
+        "name": "mobilellm_r1_950m_float32.onnx.data",
+        "bytes": 3798743040
+      }
+    ],
+    "activation_memory_bytes": null
+  },
+  "latency": {
+    "ttft_ms_median": 586.2,
+    "decode_ms_per_token_median": null,
+    "decode_tok_s": null,
+    "rss_peak_bytes": null,
+    "threads": 4,
+    "prompt_tokens": 13,
+    "gen_tokens": 0,
+    "repetitions": 5,
+    "warmup": 2,
+    "forward_seconds_all": [
+      0.6117,
+      0.8116,
+      0.5862,
+      0.4065,
+      0.4063
+    ],
+    "forward_seconds_median": 0.5862,
+    "forward_seconds_min": 0.4063,
+    "session_load_seconds": 28.86
+  },
+  "latency_note": "No KV cache in this export, so there is no decode step to measure; ttft_ms_median is the full 13-token prefill forward. Contended host (see conditions): treat median as upper bound, min as closer to uncontended.",
+  "accuracy": {
+    "reference": "hf-fp32 (patched real-RoPE, same weights/prompt)",
+    "top1_agreement": 1.0,
+    "logit_cosine": 1.0000001192092896,
+    "logit_max_abs_diff": 0.000156402587890625,
+    "logit_max_abs_diff_last_position": 3.170967102050781e-05,
+    "perplexity": null,
+    "perplexity_delta_pct": null,
+    "positions_compared": 13,
+    "top1_last_position_ort": 27286,
+    "top1_last_position_hf_ref": 27286
+  },
+  "accuracy_note": "Single 13-token prompt; perplexity not measured in this workstream (workstream A owns the fixed prompt set).",
+  "export_seconds": 213.57,
+  "equivalence": {
+    "rope_unit_max_abs_diff_q": 4.76837158203125e-07,
+    "rope_unit_max_abs_diff_k": 4.76837158203125e-07,
+    "prompt": "The capital of France is Paris. The capital of Japan is",
+    "prompt_tokens": 13,
+    "logit_max_abs_diff_all_positions": 0.0001277923583984375,
+    "logit_mean_abs_diff": 1.518865792604629e-05,
+    "logit_max_abs_diff_last_position": 4.00543212890625e-05,
+    "top1_agreement_all_positions": 1.0,
+    "reference": "unpatched complex-RoPE HF fp32, same weights/prompt, one process"
+  },
+  "rewrite_cost": {
+    "block_lines_incl_docstrings_blanks": 41,
+    "nonempty_noncomment_lines": 31,
+    "files_touched": [
+      "export/onnx/rescue_r1_rope.py (new; monkeypatch only)"
+    ],
+    "upstream_files_modified": 0,
+    "what_changed": "2 replacement functions (rotary forward + apply_rotary_emb) + 2 monkeypatch assignment lines",
+    "engineering_time_estimate": "~0.5-1 h to locate, derive and prove; export wall time separate (see export_seconds). This run additionally waited on shared-host latency/accuracy workstreams and one ORT OOM retry."
+  },
+  "dynamo_exporter": {
+    "ok": true,
+    "wall_seconds": 213.57,
+    "note": "First clean export 118.6 s; reported run 213.6 s under host contention, identical node count/size. Phase 2 unpatched dynamo failed on aten.unsqueeze of complex freqs_cis."
+  },
+  "r2_assessment": {
+    "rms_norm_dynamo": "decomposed: weighted F.rms_norm -> Pow/ReduceMean/Add/Sqrt/Reciprocal/Mul x2 (7 nodes), scaleless -> 6 nodes, opset 18 tiny-module probe; legacy exporter still fails aten::rms_norm opset 18. So rms_norm is moot on the dynamo path.",
+    "rope": "R2 modeling already ships rotary_cos_sin() + tuple (cos,sin) path in apply_rotary_emb; remaining switch is making _get_freqs_cis/callers pass the tuple instead of the complex table. Not run: R2 weights 4.7 GB bf16, host RAM insufficient alongside other workstreams.",
+    "probe_script": "models/phase6_onnx/r2_rmsnorm_probe.py (gitignored, no weights)"
+  },
+  "caveats": [
+    "CPU EP claims all 1864 nodes by construction; coverage_pct=100 is not comparable to accelerator delegation (same caveat as Phase 0 Qwen3 ONNX).",
+    "Artifact is fp32 3.80 GB (external data), i.e. weights unquantized; no ONNX quantization attempted in this workstream.",
+    "No KV cache: per-token decode cost with this graph is a full re-forward; not comparable to ET decode ms/token.",
+    "Latency measured on a contended shared host; rerun on a quiet host before quoting as a benchmark.",
+    "Equivalence/accuracy on one 13-token prompt (13 positions); identity is algebraic, but empirical coverage is small.",
+    "Weights gated FAIR NC: artifact kept in gitignored models/phase6_onnx/, not redistributed.",
+    "First ORT attempt was OOM-killed (exit 137) when a second workstream held ~2.4 GB; retry with lazy torch import + mem arena off succeeded. Host RAM, not the graph, was the constraint.",
+    "logit_cosine slightly above 1.0 (1.000000119) is fp32 rounding in the cosine computation itself."
+  ]
+}

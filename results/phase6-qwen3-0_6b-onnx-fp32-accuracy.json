@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-17",
+  "model": "Qwen/Qwen3-0.6B",
+  "route": "onnxruntime-cpu-ep",
+  "status": "ok",
+  "config": {
+    "dtype": "fp32",
+    "quantization": null,
+    "kv_cache": false
+  },
+  "versions": {
+    "executorch": "1.6.0",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.57.6",
+    "onnxruntime": "1.32.0"
+  },
+  "conditions": "local x86 host (4 vCPU visible, shared CPU quota ~1.5 cores, ~8GB RAM), executorch 1.6.0 pip runtime with custom_ops imported, warmup 2 + reps 5 median, prompt 128 / gen 64 unless stated; host shared with other Phase 6 work (loadavg 0.5-3.4), so absolute latency is contended/relative, not phone numbers",
+  "partition": null,
+  "size": {
+    "file_bytes": 2390000000
+  },
+  "latency": null,
+  "latency_note": "Phase 0 forward median 0.337s seq7; no KV cache decode",
+  "accuracy": {
+    "reference": "hf-float32",
+    "top1_agreement": 1.0,
+    "logit_cosine": 1.0,
+    "logit_max_abs_diff": 4.05e-05,
+    "perplexity": 24.948417033821887,
+    "perplexity_reference": 24.948411407178874,
+    "perplexity_delta_pct": 2.26e-05,
+    "positions": 296,
+    "prompts": 16
+  },
+  "caveats": [
+    "exact-match control proving harness/reference are correct; ET divergence is artifact-side"
+  ]
+}

@@ -1,0 +1,28 @@
+# MobileLLM-R1-950M ExecuTorch/XNNPACK export (Phase 6: checked in).
+# Prerequisite: gated weights downloaded with your own HF account, then
+#   python export/executorch/convert_mobile.py r1 models/hf/MobileLLM-R1-950M models/phase6_raw/r1_950m_et.pth
+# Override group size: quantization.group_size=32|128
+base:
+  model_class: llama3
+  params: export/executorch/mobilellm_r1_950m_params.json
+  checkpoint: models/phase6_raw/r1_950m_et.pth
+  metadata: '{"get_bos_id": 128000, "get_eos_ids": [128001, 128008, 128009]}'
+export:
+  output_dir: models/phase6_raw
+  output_name: mobilellm_r1_950m_xnnpack_8da4w_g128
+  max_seq_length: 2048
+  max_context_length: 2048
+model:
+  use_sdpa_with_kv_cache: true
+  use_kv_cache: true
+  dtype_override: fp32
+quantization:
+  qmode: 8da4w
+  group_size: 128
+  embedding_quantize: 4,32
+backend:
+  xnnpack:
+    enabled: true
+    extended_ops: true
+debug:
+  verbose: true
