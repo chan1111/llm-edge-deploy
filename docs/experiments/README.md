@@ -7,7 +7,7 @@ One file per phase. Each record separates:
 3. **Results** — raw numbers with measurement conditions
 4. **Analysis** — what the numbers mean, what remains unmeasured
 
-Current conclusions are in [README.md](../../README.md) and [docs/ERRATA.md](../ERRATA.md).
+Read [docs/FINDINGS.zh-TW.md](../FINDINGS.zh-TW.md) for the conclusions. These files are the lab notes. [docs/ERRATA.md](../ERRATA.md) lists claims that are not results.
 
 - Phase 0: [phase0-qwen3-control.md](phase0-qwen3-control.md)
 - Phase 1: [phase1-quantization.md](phase1-quantization.md)

@@ -1,8 +1,6 @@
 # 勘誤
 
-這份文件是現況。`README.md` 只摘要仍然成立的測量。`docs/experiments/` 是當時的實驗日誌；文首的「更正」框若與本文衝突，以本文為準。`docs/UPGRADE_PLAN.md` 與 `docs/DESIGN.zh-TW.md` 是計畫與設計，不是結果。
-
-下面四件事以前被寫成發現或 rescue。它們不是。
+能引用的結論在 [FINDINGS.zh-TW.md](FINDINGS.zh-TW.md)，英文表在 [README](../README.md)。這份文件只記以前被寫成發現、現在不能引用的事。`docs/experiments/` 是實驗日誌。`docs/UPGRADE_PLAN.md` 與 `docs/DESIGN.zh-TW.md` 是計畫，不是結果。
 
 ## E1. Qwen3-0.6B 的 RoPE 參數是這個 repo 設錯的
 
@@ -63,40 +61,7 @@ Phase 6 看到 Qwen3 8da4w g128 的 wall-clock decode 在 context 256 與 512 �
 - `bench/reproduce.py` 一度寫成 Qwen3 / R1 沒有進 repo 的 export config。`export/executorch/qwen3_0_6b_xnnpack_8da4w.yaml` 與 `export/executorch/mobilellm_r1_xnnpack_8da4w.yaml` 都在。`make reproduce` 仍然只會跑 Qwen3-0.6B 的 ONNX export，不會產出 schema-v1 JSON。
 - MobileLLM-R1 在 Hugging Face 裡走 Llama 4 text stack（complex RoPE、RoPE 之後的 scaleless QK-norm）。這是載入路徑，不是「有人在 vLLM 做過原生支援」的實驗結果。
 
-## 仍然成立、可以引用的測量
-
-數字以 `results/*.json` 為準。x86 latency 都是共享主機上的相對值，不是手機，也不是 NPU。
-
-**Delegate 覆蓋率（節點數，XNNPACK）。** bf16 的 matmul 沒被委派；8da4w 之後 linear 被委派，覆蓋率大約加倍。Qwen3 這兩列是 E1 那批 artifact 的圖形狀，只代表 partition：
-
-| 模型 | bf16 | 8da4w | 8da4w 檔案 |
-|---|---|---|---|
-| Qwen3-0.6B | 1012/4480 = 22.59% | 2700/4764 = 56.68% | 406,577,792 bytes（E1，品質無效） |
-| MobileLLM-R1-950M | 796/3482 = 22.86% | 2080/3706 = 56.13% | 614,132,096 bytes |
-| MobileLLM-R2-2.5B | 2340/7708 = 30.36% | 4588/7360 = 62.34%（516 subgraphs） | 1,547,667,968 bytes（見下，函數是錯的） |
-
-FLOPs 加權覆蓋率不是量到的。`bench/make_charts.py` 假設 8da4w 的 linear 都委派、剩下的計算是 `custom_sdpa`，decode、batch=1。context 1024 時 R1 93.2%、R2 94.9%；context 2048 時 87.3%、90.3%。
-
-**Qwen3-0.6B，修正參數後的 8da4w**（16 題、296 positions、HF fp32；x86，prompt 128 / gen 64）：
-
-| group | bytes | top-1 | perplexity Δ | decode |
-|---|---|---|---|---|
-| 32 | 435,495,936 | 75.0% | +5.4% | 17.5 ms/token |
-| 64 | 416,871,424 | 75.0% | +20.4% | 16.2 ms/token |
-| 128 | 407,559,168 | 70.6% | +48.8% | 15.7 ms/token |
-| 256 | 402,903,040 | 62.2% | +48.7% | 16.6 ms/token |
-
-**MobileLLM-R1 8da4w**（16 題、355 positions，不是 296）：g32 perplexity +92.6%、top-1 52.7%、decode 19.8 ms/token（658,645,376 bytes）；g128 perplexity +296.7%、top-1 38.0%、decode 18.1 ms/token。同一份 group size 不能從 Qwen3 抄過來。
-
-**R1 量化損失的模擬**（`results/phase7-r1-quant-loss.json`，fake-quant，不是重新 export）：weight-only g32 模擬 +77.9%，約是實測 +92.6% 的八成。只量化 `down_proj` 是 +40.9%；整個 MLP +45.7%；tied embedding +5.2%。混合精度沒有做成 artifact，也沒有重跑 ExecuTorch。
-
-**R2 的 `.pte` 不是 R2。** ExecuTorch 1.6 的 llama `Transformer.forward` 丟掉 embedding norm 與 logit soft cap。HF bf16 ablation（`results/phase6-mobilellm-r2-ablation.json`）：拿掉 soft cap，top-1 仍是 100%，perplexity 149.5 → 446.5；拿掉 embedding norm，top-1 對完整模型只剩 6.4%。覆蓋率可以留，latency / accuracy 不能拿這份 `.pte` 代表 R2。
-
-**MobileMoE-S** 官方 INT4 QAT `.pte` 被重現到 byte-identical，953,349,776 bytes。重的計算在 torchao / llama custom kernel，不在 XNNPACK delegate 裡。
-
-**Qwen3 ONNX fp32**（`results/phase6-qwen3-0_6b-onnx-fp32-accuracy.json`）在 296 positions 上 top-1 100%、perplexity Δ 約 0。這是 Qwen3，不是 R1。
-
-Phase 5 的 LiteRT-LM、llama.cpp、QNN 數字留在 `docs/experiments/phase5-litert-qnn.md` 與 `results/phase5-*.json`。llama.cpp / LiteRT 是 x86 host CPU。QNN 是 SM8750 `compile_only`，沒有 NPU latency。
+可以引用的測量在 [FINDINGS.zh-TW.md](FINDINGS.zh-TW.md)。
 
 ## 還沒做
 

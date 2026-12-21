@@ -1,140 +1,134 @@
 # llm-edge-deploy
 
-How much of a small language model actually lands on an accelerator
-backend when it is exported for on-device execution, and which
-deployment route is doing real work?
+What part of a small language model actually runs on an accelerator
+backend, and which deployment route is doing real work?
 
-Read [docs/ERRATA.md](docs/ERRATA.md) before quoting this repo.
-`docs/experiments/` is the lab notebook. Several early pages stated a
-false cause, and a later page then wrote the correction up as a
-rescue. The errata is the current record. Result numbers live in
-`results/*.json`.
+The page to quote is [docs/FINDINGS.zh-TW.md](docs/FINDINGS.zh-TW.md).
+This file is the same conclusions in English. Numbers come from
+`results/*.json`. Lab notes in `docs/experiments/` are dated records;
+[docs/ERRATA.md](docs/ERRATA.md) lists the claims that used to be
+written up as findings and are not.
 
-## What was run
+x86 speeds are relative. Phase 5 ran on a RunPod host at 8 threads.
+Phase 6 ExecuTorch ran on a different shared host (about 1.5 cores
+visible). Do not rank those tok/s against each other. No phone and no
+NPU latency was measured.
 
-The design named Qwen3-1.7B as the control. The control that was
-finished is **Qwen3-0.6B**. Qwen3-1.7B has a bf16 ExecuTorch partition
-and ONNX fp32/int8 only; its 8da4w export was aborted.
+## 1. Quantization decides whether matmul is delegated
 
-| Record | What it is |
-|---|---|
-| Phase 0–1 | Qwen3-0.6B ExecuTorch XNNPACK partition, bf16 vs 8da4w, plus ONNX. The ExecuTorch artifacts used incomplete RoPE params ([E1](docs/ERRATA.md)). Coverage is usable. Quality is not. |
-| Phase 2–4 | MobileLLM-R1-950M, MobileMoE-S, MobileLLM-R2-2.5B. Partition and size. R2's `.pte` drops the embedding norm and the logit soft cap, so it is not R2. |
-| Phase 5 | LiteRT-LM, llama.cpp, and ExecuTorch QNN (`compile_only` on SM8750). Host-CPU or compile-only. No NPU latency. |
-| Phase 6 | x86 latency and accuracy for configs whose export actually matches the reference, plus the R2 ablation. |
-| Phase 7 | Where R1's int4 loss comes from (fake-quant simulation), and a correction of the Phase 6 decode-vs-context curve ([E4](docs/ERRATA.md)). |
+In bf16, XNNPACK delegates none of the matmuls. After 8da4w the
+linears are delegated and node coverage roughly doubles.
 
-CPU numbers are a shared x86 host. They are relative. They are not
-phone numbers. No NPU latency was measured.
+| Model | bf16 | 8da4w |
+|---|---|---|
+| Qwen3-0.6B | 1012/4480 = 22.59% | 2700/4764 = 56.68% |
+| MobileLLM-R1-950M | 796/3482 = 22.86% | 2080/3706 = 56.13% |
+| MobileLLM-R2-2.5B | 2340/7708 = 30.36% | 4588/7360 = 62.34%, 516 subgraphs |
 
-## Partition
-
-XNNPACK node coverage. In bf16 the matmuls fall back. After 8da4w the
-linears are delegated and coverage roughly doubles. Qwen3 rows are
-graph shape only ([E1](docs/ERRATA.md)).
-
-| Model | bf16 | 8da4w | 8da4w artifact |
-|---|---|---|---|
-| Qwen3-0.6B | 1012/4480 = 22.59% | 2700/4764 = 56.68% | 406,577,792 bytes, wrong RoPE |
-| MobileLLM-R1-950M | 796/3482 = 22.86% | 2080/3706 = 56.13% | 614,132,096 bytes |
-| MobileLLM-R2-2.5B | 2340/7708 = 30.36% | 4588/7360 = 62.34%, 516 subgraphs | 1,547,667,968 bytes, wrong function |
-
+The Qwen3 row is graph shape only. Those ExecuTorch files used
+incomplete RoPE params ([E1](docs/ERRATA.md)). The R2 `.pte` drops the
+embedding norm, so that coverage is not a deployable R2. The ablation
+is in section 4.
 `bench/make_charts.py` also draws an analytic FLOPs estimate that
-assumes every 8da4w linear is delegated and the remaining compute is
-`custom_sdpa`. At context 1024 that estimate is 93.2% (R1) and 94.9%
-(R2). It is not a measured profile. The R2 figure is the exported
-graph, which drops the embedding norm.
+assumes the remaining compute is `custom_sdpa`: 93.2% (R1) and 94.9%
+(R2) at context 1024. That estimate is not a profile. The R2 figure
+describes the exported graph, which is the wrong function.
 
 MobileMoE-S's official INT4 QAT `.pte` was reproduced byte-identical
 (953,349,776 bytes). The heavy ops run in portable torchao/llama
-kernels, not in the XNNPACK delegate. That file does not run on the
-x86 pip runtime.
+kernels. That file does not run on the x86 pip runtime.
 
-Unmodified MobileLLM ONNX export failed: complex RoPE on R1 and R2,
-data-dependent routing on MobileMoE. A later real-valued RoPE
-adaptation lowers R1 to a fp32 graph with no KV cache
-(3,802,839,810 bytes). That is an export adaptation, not a rescue,
-and not a deployable artifact ([E3](docs/ERRATA.md)). Qwen3, which
-does not use that complex RoPE, exports on both routes.
+## 2. Group size does not transfer from Qwen3 to R1
 
-## Latency and accuracy that match the reference
+Corrected-params Qwen3-0.6B 8da4w. 16 prompts, 296 teacher-forcing
+positions, HF fp32. Prompt 128 / gen 64, contended x86 host.
 
-x86, contended host, prompt 128 / gen 64 unless noted. Qwen3: 16
-prompts, 296 teacher-forcing positions, HF fp32 reference, params in
-`export/executorch/qwen3_0_6b_params.json`. R1 uses the same prompts
-and 355 positions. Do not quote a single "296 positions" for both.
-
-| Config | Artifact bytes | top-1 | perplexity Δ | decode |
+| Group | Bytes | top-1 | perplexity Δ | decode |
 |---|---|---|---|---|
-| Qwen3-0.6B 8da4w g32 | 435,495,936 | 75.0% | +5.4% | 17.5 ms/token |
-| Qwen3-0.6B 8da4w g64 | 416,871,424 | 75.0% | +20.4% | 16.2 ms/token |
-| Qwen3-0.6B 8da4w g128 | 407,559,168 | 70.6% | +48.8% | 15.7 ms/token |
-| Qwen3-0.6B 8da4w g256 | 402,903,040 | 62.2% | +48.7% | 16.6 ms/token |
-| R1-950M 8da4w g32 | 658,645,376 | 52.7% | +92.6% | 19.8 ms/token |
-| R1-950M 8da4w g128 | 614,132,096 | 38.0% | +296.7% | 18.1 ms/token |
+| 32 | 435,495,936 | 75.0% | +5.4% | 17.5 ms/token |
+| 64 | 416,871,424 | 75.0% | +20.4% | 16.2 ms/token |
+| 128 | 407,559,168 | 70.6% | +48.8% | 15.7 ms/token |
+| 256 | 402,903,040 | 62.2% | +48.7% | 16.6 ms/token |
 
-Group size does not transfer across models. On Qwen3, g32 costs about
-28 MB over g128 and cuts the perplexity gap from +49% to +5%. On R1,
-g32 is still +93%.
+g32 costs about 28 MB over g128 and cuts the perplexity gap from +49%
+to +5%. Decode is about 1.8 ms slower.
 
-A fake-quant simulation on HF R1 (not a new `.pte`) attributes most of
-that loss to MLP `down_proj`: weight-only g32 simulation +77.9% versus
-the measured +92.6%; `down_proj` alone +40.9%; the tied embedding
-+5.2%. Mixed precision was not exported or re-measured.
-
-R2 ablation on the HF bf16 reference: removing the logit soft cap
-keeps top-1 at 100% (perplexity 149.5 → 446.5); removing the embedding
-norm drops top-1 against the full model to 6.4%. The Phase 4 `.pte`
-computes that ablated function.
-
-Qwen3 ONNX fp32 agrees with HF on the 296-position set (top-1 100%).
-The R1 ONNX graph was checked on one 13-token prompt only. It does
-not have a perplexity on this set.
-
-Decode cost versus context, after Phase 7, is linear in CPU time
-(0.104 ms per context token, R²=0.989), dominated by portable fp32
-`custom_sdpa` reading the KV cache. The earlier 4× wall-clock jump
-was host load.
+The same 8da4w recipe on MobileLLM-R1, 16 prompts, 355 positions:
+g32 is perplexity +92.6% and top-1 52.7% (658,645,376 bytes, 19.8
+ms/token); g128 is +296.7% and top-1 38.0% (614,132,096 bytes, 18.1
+ms/token). A fake-quant simulation, not a new `.pte`, puts most of
+that on MLP `down_proj` (+40.9% alone; weight-only g32 simulation
++77.9% against the measured +92.6%). Mixed precision was not exported.
 
 ![Quantization Pareto](docs/assets/quantization_pareto.svg)
 
 ![R1 per-class quantization sensitivity](docs/assets/phase7_r1_quant_loss.svg)
 
+## 3. On one host, a handwritten kernel beats the graph delegate
+
+Phase 5, Qwen3-0.6B, RunPod x86, 8 threads. Accuracy here is an
+8-prompt greedy literal match, not the 296-position top-1 above.
+
+| Route | Config | Bytes | Decode |
+|---|---|---|---|
+| llama.cpp | Q4_0 | 469,087,360 | 49.4 tok/s |
+| llama.cpp | Q8_0 | 804,759,680 | 18.2 tok/s |
+| llama.cpp | F16 | 1,509,347,712 | 12.4 tok/s |
+| LiteRT-LM | dynamic INT8 | 622,100,480 | 9.63 tok/s |
+| LiteRT-LM | dynamic INT4 block-32 | 343,670,784 | 9.93 tok/s |
+
+Q4_0 is the fast one and the literal match drops to 2/8. Q8_0 is 6/8.
+INT4 does not decode faster than INT8 on this host; prefill falls from
+131 tok/s to 91. ExecuTorch's 57 tok/s at g32 was measured on the
+other, smaller host. It is not a ranking against this table.
+
+QNN is SM8750 `compile_only`. Qwen3-0.6B 16a4w and 16a8w each compile
+to one QnnBackend delegate with zero portable ops outside it
+(692,247,552 bytes). 8a8w splits into 29 subgraphs and 28 portable
+kernel calls. No NPU speed.
+
+## 4. Do not deploy these artifacts
+
+- Phase 0/1 Qwen3 ExecuTorch files: RoPE params were left at the
+  llama-transformer defaults. Coverage stands. Quality does not.
+  [E1](docs/ERRATA.md).
+- The R2 `.pte`: removing the embedding norm drops top-1 against the
+  full HF model to 6.4%. Removing only the logit soft cap keeps top-1
+  at 100% and moves perplexity from 149.5 to 446.5.
+- Unmodified MobileLLM and MobileMoE ONNX exports failed (complex RoPE;
+  data-dependent MoE routing). The later R1 real-valued RoPE graph is
+  fp32, has no KV cache, and was checked on one 13-token prompt.
+  [E3](docs/ERRATA.md).
+- Decode cost versus context is linear in CPU time (0.104 ms per
+  context token, R²=0.989). The earlier 4× wall-clock jump was host
+  load. [E4](docs/ERRATA.md).
+
 ![Decode cost versus context](docs/assets/phase7_decode_context.svg)
-
-## Not results
-
-- Catching the Qwen3 RoPE misconfiguration. The artifacts are invalid for quality. See [E1](docs/ERRATA.md).
-- "The pip runtime has no `custom_sdpa`." It does. See [E2](docs/ERRATA.md).
-- The real-valued RoPE rewrite as an ONNX rescue, a line-count, or a 16-prompt accuracy result. See [E3](docs/ERRATA.md).
-- A decode-context threshold between 256 and 512. See [E4](docs/ERRATA.md).
 
 ## Still open
 
 No on-device or NPU latency. Qwen3-1.7B 8da4w was not finished.
 Corrected Qwen3 bf16 was not re-exported. R2's dropped ops are not
 patched. R1 mixed precision is not an artifact. The R1 ONNX graph is
-still fp32 without a KV cache. `make reproduce` does not write a
-schema-v1 result JSON.
+still fp32 without a KV cache. `make reproduce` runs the Qwen3-0.6B
+ONNX export only and does not write a schema-v1 result JSON.
 
 ## Layout
 
-- `docs/ERRATA.md` — current corrections
-- `docs/DESIGN.zh-TW.md` — original design
-- `docs/CONCEPTS.md` — partition, delegate, execution provider
-- `docs/UPGRADE_PLAN.md` — historical plan, not status
-- `docs/experiments/` — lab notes, one file per phase
-- `export/` — export scripts. R1's ONNX adaptation is `export/onnx/export_r1_real_rope.py`
-- `bench/` — coverage, latency, accuracy, schema, charts
+- `docs/FINDINGS.zh-TW.md` — the short version
+- `docs/ERRATA.md` — claims that are not results
+- `docs/DESIGN.zh-TW.md` — the original design
+- `docs/UPGRADE_PLAN.md` — a historical plan
+- `docs/experiments/` — lab notes
+- `export/` — export scripts
+- `bench/` — measurement scripts
 - `results/` — raw JSON, no weights
 
 ```bash
 make test
 make validate
 make charts
-make reproduce MODEL=qwen3-0.6b ROUTE=onnx DRY_RUN=1
 ```
 
 Weights are not in this repo. Mobile-family checkpoints are gated
-(FAIR Noncommercial). Every number above states its file; if this
-page and a JSON disagree, the JSON wins.
+(FAIR Noncommercial).
