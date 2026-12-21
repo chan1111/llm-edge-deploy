@@ -16,7 +16,7 @@ Phase 0/1 的 ExecuTorch 參數漏了三個欄位，於是吃進 llama transform
 
 這是 export 設定錯誤。圖還是那張圖，所以 delegate 覆蓋率還能用；模型算的不是 Qwen3。
 
-已核對的後果記在 `results/phase6-qwen3-0_6b-bf16-legacy-artifact.json`（同一份 bf16 檔，1,193,264,208 bytes）：16 題、296 個 teacher-forcing positions，對 HF fp32 的 top-1 是 57.8%，perplexity +290.6%。那份 latency（decode 674.6 ms/token）是錯函數的速度，不是 Qwen3-bf16 的速度。
+已核對的後果記在 `results/phase6-qwen3-0_6b-bf16-legacy-artifact.json`（同一份 bf16 檔，1,193,264,208 bytes）：16 題、296 個 teacher-forcing positions，對 HF fp32 的 top-1 是 57.8%，perplexity +290.6%。那份 latency（decode 674.6 ms/token）是錯函數的速度，不是 Qwen3-bf16 的速度。用它對上修正後 8da4w 的約 16 ms/token，得到的「約 40 倍」同樣不能代表 Qwen3-bf16。只改 `rope_theta` 與 QK-norm 順序的中間結果（筆記裡的 top-1 38.9%）沒有寫進 `results/`。
 
 Phase 1 的 8da4w 檔是 406,577,792 bytes，同樣來自修正前的參數。不要把它的覆蓋率以外的數字當成 Qwen3 品質。修正後重匯的 Pareto 在 `results/phase6-qwen3-0_6b-8da4w_g*.json`（g128 是 407,559,168 bytes，和 Phase 1 不是同一個檔）。正確參數在 `export/executorch/qwen3_0_6b_params.json`。
 

@@ -47,7 +47,7 @@ Gaps this plan was written against:
 ### Still open
 
 1. No on-device or NPU latency.
-2. Perplexity only on 16 prompts / ~296 positions.
+2. Perplexity only on 16 prompts. Qwen3 uses 296 teacher-forcing positions; R1 uses 355.
 3. R1 mixed precision is not validated end to end.
 4. The R2 `.pte` still drops embedding norm and soft cap, so it is not a deployable R2.
 5. Qwen3-1.7B 8da4w export never finished.

@@ -208,8 +208,8 @@ Activation 量化與否是關鍵差異軸，也是 QNN 能上 NPU 的前提。
    decode 9.63→9.93（幾乎不變），prefill 131→91（-31%），
    prefix 0.605→0.512。MiniCPM5-1B 體積 1.11GB→614MB（-45%），
    decode 9.78→9.34，prefill 115→36（-69%，TTFT 2.34→7.23s）。
-   結論：dynamic INT4 在 x86 host 上省體積、不省時間，prefill 還明顯變慢
-   （dequant 成本）；它的價值在手機儲存/記憶體頻寬，不在 host 速度。
+   結論：在這台 x86 host 上，dynamic INT4 省體積，decode 幾乎不變，prefill 變慢
+   （dequant 成本）。手機上的儲存或記憶體頻寬沒有量到。
 2. **Recipe 甜蜜點**：LiteRT 預設 dynamic_wi8 是合理甜蜜點（體積/速度平衡）；
    weight_only_wi8 精度最好（0.795）但 decode 最慢、RSS 爆炸（16.9GB，
    權重在 runtime 展開），不適合 edge。llama.cpp 的甜蜜點是 Q8_0

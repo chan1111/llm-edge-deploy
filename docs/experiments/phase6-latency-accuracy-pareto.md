@@ -11,10 +11,9 @@ executorch 1.6.0、torch 2.15.0+cpu、transformers 4.57.6、onnxruntime 1.32.0�
 reference = HF fp32。Qwen3 是 296 個 teacher-forcing positions；R1 是
 355。不要把 296 套到 R1。
 
-一句話結論：**量化不只是讓 delegate 吃得下圖，是 40 倍 decode 速度差；
-但 group size 選錯（128 vs 32）perplexity 會從 +5% 變 +49%。**
-Phase 0/1 的 Qwen3 參數不完整，那些 artifact 不能當成 Qwen3 品質；
-這是本 repo 的 export 設定勘誤，見下一節。
+一句話結論：**修正參數後的 8da4w，group size 從 128 改到 32，perplexity 損失從 +49% 降到 +5%。**
+舊 bf16 artifact 的 674.6 ms/token 是設錯 RoPE 的函數。用它除上 8da4w 的約 16 ms/token 得到的「40 倍」不能代表 Qwen3-bf16。
+Phase 0/1 的參數不完整是本 repo 的 export 設定勘誤，見下一節。
 
 ## 勘誤：Phase 0/1 Qwen3 export 參數不完整
 
@@ -30,9 +29,11 @@ Phase 0/1 的 Qwen3 參數不完整，那些 artifact 不能當成 Qwen3 品質�
 
 證據鏈：舊 bf16 artifact top-1 agreement 57.8%、ppl +290.6%
 （`results/phase6-qwen3-0_6b-bf16-legacy-artifact.json`）；
-ONNX fp32 對照組 top-1 100%（同一 296 positions）。只補 rope_theta +
-qk_norm 順序：top-1 38.9%（更差）；再補 use_hf_rope：70.6%、ppl +48.8%
-（g128 量化損失，見下）。覆蓋率是圖形狀，不受這三個欄位影響。
+ONNX fp32 對照組 top-1 100%（同一 296 positions）。只補 rope_theta 與
+qk_norm 順序的那次，筆記寫過 top-1 38.9%，但沒有寫進 `results/`，不要當存檔數字引用。
+再補 `use_hf_rope` 之後的 g128 在
+`results/phase6-qwen3-0_6b-8da4w_g128.json`：top-1 70.6%、ppl +48.8%。
+覆蓋率是圖形狀，不受這三個欄位影響。
 舊 artifact 的 latency 是錯函數的速度，不是 Qwen3-bf16 的速度。
 補完的 params 在 `export/executorch/qwen3_0_6b_params.json`，
 8da4w YAML 在 `export/executorch/qwen3_0_6b_xnnpack_8da4w.yaml`。
@@ -50,8 +51,9 @@ Phase 6 當時把舊 artifact 的 KV cache 記成預設 128；Phase 0 JSON 的
 | 8da4w g128 | 489 ms | 15.7 ms/tok | 63.8 | 408 MB | 1.32 GB |
 | 8da4w g256 | 493 ms | 16.6 ms/tok | 60 | 403 MB | — |
 
-bf16 的 matmul 全部掉回 portable kernel，decode 比 8da4w 慢約 40 倍。
-這把 Phase 1 的「量化是 delegate 門票」從 coverage 數字變成速度數字。
+表上的 bf16 列是設錯 RoPE 的舊 artifact：matmul 沒被委派，decode 674.6 ms/token。
+修正參數後的 bf16 沒有重匯成功（本機 OOM），所以沒有 Qwen3-bf16 對 8da4w 的速度倍數。
+同一函數上比得了的是下面各 group 的 8da4w。bf16 圖上 matmul 沒被委派，這件事仍在 Phase 0 的覆蓋率裡。
 Thread sweep（OMP_NUM_THREADS 1/2/4）：decode 20.1/19.6/19.2 ms，
 幾乎不 scaling——共享 CPU quota 約 1.5 cores 且 env 可能沒傳到
 XNNPACK threadpool，這組數字只能說「在此主機上量不到 scaling」，

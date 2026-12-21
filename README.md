@@ -42,7 +42,8 @@ graph shape only ([E1](docs/ERRATA.md)).
 `bench/make_charts.py` also draws an analytic FLOPs estimate that
 assumes every 8da4w linear is delegated and the remaining compute is
 `custom_sdpa`. At context 1024 that estimate is 93.2% (R1) and 94.9%
-(R2). It is not a measured profile.
+(R2). It is not a measured profile. The R2 figure is the exported
+graph, which drops the embedding norm.
 
 MobileMoE-S's official INT4 QAT `.pte` was reproduced byte-identical
 (953,349,776 bytes). The heavy ops run in portable torchao/llama
