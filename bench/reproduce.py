@@ -5,17 +5,23 @@
 
 What "reproduce" should mean (docs/UPGRADE_PLAN.md criterion 5): rerun
 the export and regenerate a result JSON that passes schema validation.
-Today NO route fully does that: the export scripts exist for some
-routes, but nothing checked in writes a canonical schema-v1 result JSON,
-and accuracy (workstream A) is unmeasured, so a regenerated file would
-fail validation anyway. This script therefore:
+Today NO route fully does that. make reproduce runs an export script
+only for Qwen3-0.6B -> ONNX (export/onnx/export_qwen3.py). It does not
+invoke export_llm, including where a YAML is already checked in
+(export/executorch/qwen3_0_6b_xnnpack_8da4w.yaml and
+export/executorch/mobilellm_r1_xnnpack_8da4w.yaml; there is no separate
+bf16 YAML, and those files are the quantized 8da4w configs). No
+checked-in script writes a canonical schema-v1 result JSON. Accuracy
+for some configs lives in results/phase6-*.json and was not produced
+by make reproduce. This script therefore:
 
-- runs the export step where a checked-in script genuinely exists
-  (currently only Qwen3-0.6B -> ONNX), refusing to overwrite an
-  existing artifact unless FORCE=1;
-- for every other (model, route), prints exactly which pieces are
-  missing (weights, export config, result writer) and exits non-zero
-  instead of pretending;
+- runs the export step the target actually calls (currently only
+  Qwen3-0.6B -> ONNX), refusing to overwrite an existing artifact
+  unless FORCE=1;
+- for every other (model, route), prints the real gaps (the target
+  does not call export_llm, gated or HF weights are not in the repo,
+  nothing writes schema-v1 JSON, or an unmodified export failed and
+  the checked-in adaptation is not invoked) and exits non-zero;
 - never downloads gated weights and never touches Phase 5 routes
   (LiteRT/QNN/llama.cpp have their own scripts under export/ and are
   out of scope for this target).
@@ -42,14 +48,19 @@ ROOT = Path(__file__).parent.parent
 MISSING: dict[tuple[str, str], list[str]] = {
     ("qwen3-0.6b", "onnx"): [],  # export step runnable; see CAVEAT below
     ("qwen3-0.6b", "executorch-bf16"): [
-        "no checked-in export_llm config for Qwen3 (Phase 0 ran ad hoc; "
-        "only export/executorch/qwen3_0_6b_params.json is in the repo)",
-        "no HF->ExecuTorch checkpoint conversion script for Qwen3",
+        "no separate bf16 export_llm YAML; the only checked-in Qwen3 "
+        "config is the quantized 8da4w file "
+        "export/executorch/qwen3_0_6b_xnnpack_8da4w.yaml",
+        "make reproduce does not call export_llm",
+        "HF weights (Qwen/Qwen3-0.6B) are not in the repo",
+        "no script writes a schema-v1 result JSON",
     ],
     ("qwen3-0.6b", "executorch-8da4w"): [
-        "no checked-in export_llm config for Qwen3 (Phase 1 ran ad hoc; "
-        "only export/executorch/qwen3_0_6b_params.json is in the repo)",
-        "no HF->ExecuTorch checkpoint conversion script for Qwen3",
+        "make reproduce does not call export_llm "
+        "(config is checked in: "
+        "export/executorch/qwen3_0_6b_xnnpack_8da4w.yaml)",
+        "HF weights (Qwen/Qwen3-0.6B) are not in the repo",
+        "no script writes a schema-v1 result JSON",
     ],
     ("qwen3-1.7b", "executorch-bf16"): [
         "no checked-in export_llm config or params JSON for Qwen3-1.7B "
@@ -60,21 +71,23 @@ MISSING: dict[tuple[str, str], list[str]] = {
         "(Phase 0 1.7B ran on a RunPod pod)",
     ],
     ("mobilellm-r1-950m", "executorch-bf16"): [
-        "export_llm YAML config not checked in (only the example in "
-        "export/executorch/convert_mobile.py's docstring); convert step "
-        "itself exists: convert_mobile.py r1",
-        "gated weights must already be in models/hf/MobileLLM-R1-950M "
+        "no separate bf16 export_llm YAML; the only checked-in R1 "
+        "config is the quantized 8da4w file "
+        "export/executorch/mobilellm_r1_xnnpack_8da4w.yaml "
+        "(convert step exists: convert_mobile.py r1)",
+        "make reproduce does not call export_llm",
+        "gated weights are not in the repo "
         "(FAIR NC; this script will not download them)",
-        "export is heavy (~19 min CPU for 8da4w on a pod); run it "
-        "deliberately, not as a side effect",
+        "no script writes a schema-v1 result JSON",
     ],
     ("mobilellm-r1-950m", "executorch-8da4w"): [
-        "export_llm YAML config not checked in (only the example in "
-        "export/executorch/convert_mobile.py's docstring); convert step "
-        "itself exists: convert_mobile.py r1",
-        "gated weights must already be in models/hf/MobileLLM-R1-950M "
+        "make reproduce does not call export_llm "
+        "(config is checked in: "
+        "export/executorch/mobilellm_r1_xnnpack_8da4w.yaml; "
+        "convert step exists: convert_mobile.py r1)",
+        "gated weights are not in the repo "
         "(FAIR NC; this script will not download them)",
-        "export is heavy (~19 min CPU on a pod); run it deliberately",
+        "no script writes a schema-v1 result JSON",
     ],
     ("mobilellm-r2-2.5b", "executorch-bf16"): [
         "export_llm YAML config not checked in (only the example in "
@@ -104,12 +117,17 @@ MISSING: dict[tuple[str, str], list[str]] = {
     ],
 }
 
-# Known-failure routes: reproducing means reproducing the failure, and
-# the attempt scripts were ad hoc on pods, not checked in.
+# Routes this target will not run. R1 ONNX: the unmodified export
+# failed, and the checked-in adaptation is not invoked. R2 and
+# MobileMoE ONNX attempt scripts are still not checked in.
 KNOWN_FAILURES = {
-    ("mobilellm-r1-950m", "onnx"): "both exporters failed in Phase 2 "
-        "(complex RoPE / legacy exporter crash); attempt script not "
-        "checked in -- see docs/experiments/phase2-mobilellm-r1.md",
+    ("mobilellm-r1-950m", "onnx"): "unmodified ONNX export failed "
+        "(results/phase2-onnx-mobilellm-r1-950m.json, complex RoPE); "
+        "the real-valued RoPE export adaptation is checked in at "
+        "export/onnx/export_r1_real_rope.py "
+        "(shim: export/onnx/rescue_r1_rope.py); make reproduce does "
+        "not run it because it needs gated weights and does not write "
+        "a schema-v1 result JSON",
     ("mobilellm-r2-2.5b", "onnx"): "both exporters failed in Phase 4; "
         "attempt script not checked in -- see "
         "docs/experiments/phase4-mobilellm-r2.md",
@@ -118,10 +136,9 @@ KNOWN_FAILURES = {
         "in -- see docs/experiments/phase3-mobilemoe.md",
 }
 
-CAVEAT = ("note: even where the export step runs, no checked-in script "
-          "regenerates a canonical schema-v1 result JSON, and accuracy "
-          "is unmeasured (workstream A), so criterion 5 in "
-          "docs/UPGRADE_PLAN.md is not met yet by any route.")
+CAVEAT = ("note: this target does not regenerate a schema-v1 result "
+          "JSON; accuracy for some configs lives in results/phase6-*.json "
+          "and was not produced by make reproduce.")
 
 
 def plan(model: str, route: str) -> tuple[list[str], list[str]]:

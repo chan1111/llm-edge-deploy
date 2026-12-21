@@ -7,11 +7,13 @@ One file per phase. Each record separates:
 3. **Results** — raw numbers with measurement conditions
 4. **Analysis** — what the numbers mean, what remains unmeasured
 
-Planned: `phase0-qwen3-control.md`, `phase1-quantization.md`,
-`phase2-mobilellm-r1.md`, `phase3-mobilemoe.md`, `phase4-mobilellm-r2.md`.
-Phase 5 (LiteRT-LM + QNN + llama.cpp): `phase5-litert-qnn.md`,
-design in `../phase5-design.zh-TW.md`.
-Phase 6 (correctness / latency / quantization Pareto / ONNX rescue):
-`phase6-latency-accuracy-pareto.md`, `phase6-onnx-rescue.md`.
-Phase 7 (R1 quantization root cause / decode-context profiling):
-`phase7-r1-quant-loss.md`, `phase7-decode-context.md`.
+Current conclusions are in [README.md](../../README.md) and [docs/ERRATA.md](../ERRATA.md).
+
+- Phase 0: [phase0-qwen3-control.md](phase0-qwen3-control.md)
+- Phase 1: [phase1-quantization.md](phase1-quantization.md)
+- Phase 2: [phase2-mobilellm-r1.md](phase2-mobilellm-r1.md)
+- Phase 3: [phase3-mobilemoe.md](phase3-mobilemoe.md)
+- Phase 4: [phase4-mobilellm-r2.md](phase4-mobilellm-r2.md)
+- Phase 5 (LiteRT-LM, llama.cpp, QNN compile-only): [phase5-litert-qnn.md](phase5-litert-qnn.md). Design: [../phase5-design.zh-TW.md](../phase5-design.zh-TW.md).
+- Phase 6 (latency / accuracy / quantization Pareto, and the R1 real-valued RoPE ONNX export): [phase6-latency-accuracy-pareto.md](phase6-latency-accuracy-pareto.md), [phase6-onnx-real-rope.md](phase6-onnx-real-rope.md). [phase6-onnx-rescue.md](phase6-onnx-rescue.md) is the old filename and only points here.
+- Phase 7 (R1 quantization root cause / decode-context curve): [phase7-r1-quant-loss.md](phase7-r1-quant-loss.md), [phase7-decode-context.md](phase7-decode-context.md).

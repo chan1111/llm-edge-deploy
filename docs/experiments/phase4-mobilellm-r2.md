@@ -1,7 +1,14 @@
+> **更正（2026-12-21）**：對照 `README.md` 與 `docs/ERRATA.md`。
+> 覆蓋率與 .pte 大小仍是圖的事實。這份紀錄沒有 R2 的 latency 或精度。
+> executorch 1.6.0 pip wheel 含 `llama::custom_sdpa` 與 `llama::update_cache`。
+> ExecuTorch 1.6 的 llama `Transformer.forward` 丟掉 `normalize_tok_embeddings` 與 `output_soft_cap_temp`（ModelArgs 有這兩個欄位）。這份 .pte 不算 R2。
+> 有 Android 裝置時，這份 artifact 仍然是另一個函數。
+> Phase 6 對 HF reference 的 ablation：拿掉 logit soft cap 時 top-1 仍 100%，perplexity 149.5 → 446.5；拿掉 embedding norm 後 top-1 降到 6.4%，perplexity 暴增（`docs/experiments/phase6-latency-accuracy-pareto.md`）。那些數字不是這份紀錄量的。
+
 # Phase 4: MobileLLM-R2-2.5B
 
-日期：2026-12-17。狀態：**ExecuTorch 實測完成（有兩個已知缺口，見下）；
-ONNX 兩種 exporter 都失敗**。
+日期：2026-12-17。狀態：**ExecuTorch 覆蓋率與檔案大小已量（embedding norm
+與 logit soft cap 被丟掉，.pte 不算 R2）；ONNX 兩種 exporter 都失敗**。
 環境同 Phase 2（RunPod pod，executorch 1.6.0）。
 權重：`facebook/MobileLLM-R2-2.5B`（gated，FAIR NC；2.49B 參數、
 bf16 safetensors 4.99 GB、32 層、dim 2048、32/8 heads、head_dim 64、
@@ -10,7 +17,7 @@ FFN 8192、vocab 202048、tied embedding）。權重只放本機
 
 ## 思考
 
-R2 是四個模型裡架構最非標準的（Chan 在 vLLM clean-room 實作時確認）：
+R2 是四個模型裡架構最非標準的：
 channel-wise gated residual（alpha*x + beta*branch，alpha²+beta²=1）、
 attention output gate（qkv 投影多出 og 分支）、learnable scales、
 embedding normalization、output soft cap、norm weight 以 gamma-1 儲存。
@@ -31,9 +38,12 @@ embedding normalization、output soft cap、norm weight 以 gamma-1 儲存。
 - **已知缺口（誠實標示）**：`normalize_tok_embeddings` 與
   `output_soft_cap_temp` 在 ModelArgs 有欄位，但 1.6.0 的
   Transformer.forward 沒有套用——這次 export 靜默丟掉了
-  embedding norm 與 logit soft cap。partition 數字幾乎不受影響
-  （兩個 elementwise op），但數值不是 bit-faithful，
-  不能拿這個 .pte 當正確性基準。
+  embedding norm 與 logit soft cap。覆蓋率與檔案大小幾乎不受影響
+  （兩個 elementwise op），這些仍是圖的事實。這份 .pte 不算 R2。
+  Phase 6 對 HF reference 的 ablation（這份紀錄未量）：拿掉 logit
+  soft cap 時 top-1 仍 100%，perplexity 149.5 → 446.5；拿掉
+  embedding norm 後 top-1 對完整模型降到 6.4%，perplexity 暴增
+  （`docs/experiments/phase6-latency-accuracy-pareto.md`）。
 - ONNX：fp32、eager、opset 18。dynamo exporter 死在 complex
   RoPE（freqs_cis 的 aten.index 無 decomposition，同 R1）；
   legacy exporter 死在 `aten::rms_norm` 不支援 opset 18
@@ -56,7 +66,8 @@ embedding normalization、output soft cap、norm weight 以 gamma-1 儲存。
   等簿記 + custom_sdpa 32。子圖數 514→516 幾乎不變，
   但每段子圖吃下的節點變多（覆蓋率 30%→62%）。
 - export 時間：bf16 668 s、8da4w 2340 s（pod CPU，含量化）。
-- latency / 精度未測（無 Android 裝置，理由同前）。
+- 這份紀錄沒有量測 latency 或精度。有 Android 裝置時，這份 .pte
+  仍然不算 R2。覆蓋率與大小只描述圖。
 - 原始數據：`results/phase4-executorch-mobilellm-r2-2p5b-*.json`、
   `results/phase4-onnx-mobilellm-r2-2p5b.json`。
 
@@ -69,15 +80,16 @@ embedding normalization、output soft cap、norm weight 以 gamma-1 儲存。
    ~56%）——因為 R2 多出來的 elementwise 計算（gate 的
    sigmoid/mul/add、norm 的 rsqrt）正是 XNNPACK 吃得下的 op，
    分子分母一起變大。**碎片化與覆蓋率是兩件事**：
-   R2 的部署稅在子圖切換次數，不在 fallback 比例。
+   這份圖的碎片在子圖切換次數，不在 fallback 比例。
+   覆蓋率與子圖數只描述圖。
 2. bf16 的 sigmoid（o-gate）掉回 portable、8da4w 後被委派，
    再次印證 Phase 1 結論：量化不只是壓大小，是讓加速器
    吃得下圖的前提，連帶把周邊 elementwise 一起拉進去。
 3. ONNX 兩種 exporter 分別死在 complex RoPE 與 rms_norm，
-   與 R1/MoE 的失敗模式拼起來看：Mobile 家族三個模型
-   ONNX 全滅、ExecuTorch 全通。差別不在模型大小，
-   在「exporter 對非標準圖的容忍度」。
+   與未改動的 R1、以及 MoE 一樣，這份紀錄沒有產出 .onnx。
+   ExecuTorch 有產出 .pte；覆蓋率與大小是圖的事實，這份 .pte 不算 R2。
+   差別不在模型大小，在 exporter 對非標準圖的容忍度。
 4. 是否值得寫 custom op：以 8da4w 的 portable 構成看，
    剩下的是簿記 op + custom_sdpa，沒有明顯的計算熱點
-   掉在外面；先補 embedding norm / soft cap 的正確性缺口
-   （或等 ET 上游補上），比寫 custom op 優先。
+   掉在外面。embedding norm / soft cap 被丟掉後，這份 .pte
+   不算 R2；補上這兩個 op（或等 ET 上游）優先於寫 custom op。

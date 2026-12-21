@@ -166,7 +166,9 @@
     }
   },
   "latency": null,
-  "latency_note": "not measured (no Android device; pip runtime lacks llama custom ops)",
+  "latency_note": "This file did not record a latency run, and the previous wording was wrong to blame missing llama custom ops because those kernels register from executorch.extension.llm.custom_ops; latency must not be measured as MobileLLM-R2 quality because ExecuTorch 1.6 drops embedding norm and the logit soft cap (see results/phase6-mobilellm-r2-ablation.json).",
+  "accuracy": null,
+  "accuracy_note": "Accuracy was not measured and must not be read as MobileLLM-R2 quality: ExecuTorch 1.6 drops embedding norm and the logit soft cap (see results/phase6-mobilellm-r2-ablation.json).",
   "conditions": "RunPod community RTX 3090 pod (Xeon Gold 6138 host), executorch 1.6.0, torch 2.15.0+cu132, transformers 4.57.6; ET: max_seq/context 2048, KV cache, sdpa_with_kv_cache, XNNPACK extended_ops, model_class llama3 with converted checkpoint (export/executorch/convert_mobile.py)",
   "caveat": "ET 1.6 llama transformer does not apply normalize_tok_embeddings or output_soft_cap_temp in forward; both dropped in this export"
 }

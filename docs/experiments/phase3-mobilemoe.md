@@ -1,3 +1,9 @@
+> **更正（2026-12-21）**：對照 `README.md` 與 `docs/ERRATA.md`。
+> 真機 latency 仍未測：沒有 Android 裝置。官方 .pte 目標是 arm64 CPU。
+> 官方 .pte 在 x86 pip runtime 執行不了：torchao kernels `_shared_embedding_4bit` 與 `_linear_8bit_act_4bit_weight` 不在該 runtime。
+> 這是 Phase 6 記下的，這份紀錄沒有重跑；見 `docs/experiments/phase6-latency-accuracy-pareto.md`。
+> 子圖數、portable op 與檔案大小仍是拆解結果。
+
 # Phase 3: MobileMoE-S 官方 PTE 拆解 + 重現
 
 日期：2026-12-17。狀態：**官方 .pte 拆解完成、export 重現 byte-identical；
@@ -63,6 +69,10 @@ torchao::_shared_embedding_4bit 1。
 verbose 重跑確認過）。能講的是子圖數與 portable 側的構成。
 
 latency 未測（無 Android 裝置；官方目標 arm64 CPU）。
+官方 .pte 在 x86 pip runtime 執行不了：torchao kernels
+`_shared_embedding_4bit` 與 `_linear_8bit_act_4bit_weight` 不在該
+runtime（Phase 6 所記，這份紀錄未跑；見
+`docs/experiments/phase6-latency-accuracy-pareto.md`）。
 原始數據：`results/phase3-mobilemoe-s-pte-official.json`、
 `results/phase3-onnx-mobilemoe-s-sft.json`。
 

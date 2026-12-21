@@ -49,7 +49,7 @@
   },
   "caveats": [
     "re-exported locally from gated weights in models/ (not redistributed); g128 file_bytes identical to Phase 2 pod export (614132096)",
-    "ONNX fp32 rescued artifact scores top1 100% / ppl delta ~0 on same set, so ET loss is quantization/artifact-side",
+    "ONNX fp32 graph from the real-valued RoPE export adaptation was checked on one 13-token prompt only (top-1 13/13, perplexity null in results/phase6-onnx-rescue-r1.json). It does not show perplexity ~0 on this 16-prompt set.",
     "reference ppl 154.8 absolute is high on this prompt set; relative delta is the claim"
   ]
 }

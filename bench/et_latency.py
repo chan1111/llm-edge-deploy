@@ -9,6 +9,11 @@ not phone numbers.
 Usage:
   python bench/et_latency.py models/qwen3_0_6b_xnnpack_8da4w.pte \
       --prompt-tokens 128 --gen-tokens 64 --reps 5 --warmup 2
+That path is the legacy Phase 0/1 artifact: incomplete RoPE params
+(rope_theta, interleaved vs rotate_half, QK-norm order). Phase 6
+says its KV cache was the default 128; the Phase 0 JSON conditions
+say max_seq 2048. Those two records disagree. The fixed-params g128
+file is models/phase6_raw/qwen3_0_6b_xnnpack_8da4w_g128.pte.
 Thread control is via environment (OMP_NUM_THREADS etc.) set by caller;
 the values in effect are recorded.
 """

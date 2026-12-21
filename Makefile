@@ -1,23 +1,20 @@
-# llm-edge-deploy -- reproducibility entry points (workstream E,
-# docs/UPGRADE_PLAN.md section 6).
+# llm-edge-deploy -- reproducibility entry points.
 #
-#   make charts      regenerate docs/assets/* from results/*.json
-#   make validate    schema gate over results/ (legacy baseline aware;
-#                    see bench/validate_results.py -- the 9 known
-#                    accuracy-absent errors are printed, not hidden,
-#                    and any NEW schema error fails)
-#   make validate-strict   raw audit, no baseline (currently exits 1:
-#                    9 known errors; that is the honest state until
-#                    workstream A measures accuracy)
-#   make test        pytest
+#   make charts    regenerate docs/assets/* from results/*.json
+#   make validate  schema gate (bench/validate_results.py). BASELINE is
+#                  empty: a result may leave latency/accuracy null only
+#                  with a note. Any schema error fails the gate.
+#   make validate-strict
+#                  same audit with the allowlist ignored. With an empty
+#                  allowlist this matches make validate.
+#   make test      pytest
 #   make reproduce MODEL=qwen3-0.6b ROUTE=onnx
-#                    rerun an export where a checked-in script exists;
-#                    for routes that cannot be reproduced from the repo
-#                    as-is it prints exactly what is missing and exits
-#                    non-zero (bench/reproduce.py has the matrix).
-#                    DRY_RUN=1 previews, FORCE=1 allows overwriting an
-#                    existing artifact. No route yet regenerates a
-#                    schema-v1 result JSON -- reproduce says so.
+#                  Only the Qwen3-0.6B ONNX export step is wired
+#                  (bench/reproduce.py). It does not emit schema-v1
+#                  JSON. YAML for Qwen3 8da4w and R1 8da4w is checked
+#                  in under export/executorch/; this target does not
+#                  call export_llm. DRY_RUN=1 previews. FORCE=1 may
+#                  overwrite models/qwen3_0_6b_fp32.onnx.
 #
 # Environment: requirements.lock (transformers pinned to 4.57.6 for the
 # Mobile remote code; read the header before changing it).
