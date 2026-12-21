@@ -1,7 +1,18 @@
 # 設計文件：小模型端側部署的 Graph Partition 實驗
 
-狀態：已確認（2026-12-16），scaffold 進行中
+狀態：這是 2026-12-16 的設計；執行已做到 Phase 7（2026-12-18）。現行結論見 README.md 與 docs/ERRATA.md。Scaffold 不在進行中。
 日期：2026-12-16
+
+## 實際跑了什麼
+
+第 1–9 節保留當時的問題與方法。實際跑完的內容如下。
+
+- 完成的對照組是 Qwen3-0.6B。Qwen3-1.7B 只有 bf16 的 ExecuTorch partition，加上 ONNX fp32/int8；1.7B 的 8da4w export 中止，沒有完成。
+- MobileLLM-R1、MobileLLM-R2、MobileMoE 的 partition 紀錄都在。
+- Phase 5 加上 LiteRT、llama.cpp，以及 QNN compile-only。
+- Phase 6 加上 x86 的 latency 與 accuracy。
+- Phase 7 用模擬解釋 R1 的量化損失，並解釋 decode 隨 context 的曲線。
+- 端側 NPU latency 從未量測。
 
 ## 1. 這個專案要回答什麼問題
 
@@ -34,7 +45,7 @@
 | 順序 | 模型 | 為什麼選它 | 預期難度 |
 |---|---|---|---|
 | 1 | Qwen3-1.7B | 兩條路線都有官方 recipe，對照組，先跑通 pipeline | 低 |
-| 2 | MobileLLM-R1 | Llama4 架構，接續 vLLM 原生支援經驗 | 中 |
+| 2 | MobileLLM-R1 | Hugging Face 以 Llama 4 text stack 載入（complex RoPE、QK-norm），因此 ONNX export 與 ExecuTorch 的 llama transformer 都會被這套架構壓到 | 中 |
 | 3 | MobileMoE-S | Meta 已有官方 INT4 QAT + model.pte（約 953 MB、ExecuTorch 1.6.0、Android arm64）：重現官方 export、拆解 partition/INT4 佈局，再對照 ONNX 路線卡在哪 | 中高 |
 | 4 | MobileLLM-R2（進階） | gated residual、attention output gate、soft cap 等非標準設計，量化「切不乾淨」的代價 | 高 |
 
@@ -79,7 +90,7 @@ Mobile 家族權重為 gated repo，export 前需處理存取；
    評估 custom op 值不值得寫。
 6. 每階段結束寫實驗紀錄，更新 README 結論表。
 
-時間預算：每週約 3 小時，Phase 0–1 約兩週，之後每模型一至兩週。
+時間預算（原始估計，不是現況）：每週約 3 小時，Phase 0–1 約兩週，之後每模型一至兩週。
 本機 CPU 執行，不需 GPU 預算。
 
 ## 7. Repo 結構（規劃）
@@ -119,5 +130,5 @@ llm-edge-deploy/
 ## 9. 已決定（2026-12-16）
 
 - Repo 名稱：llm-edge-deploy
-- 對照組模型：Qwen3-1.7B
+- 對照組模型：Qwen3-1.7B（2026-12-16 的決定；跑完的對照組是 Qwen3-0.6B，見「實際跑了什麼」）
 - README 英文為主，設計文件中文

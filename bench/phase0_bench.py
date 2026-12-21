@@ -32,6 +32,11 @@ def bench_onnx(path):
 
 def bench_et(path):
     import torch
+    # These imports register llama::custom_sdpa / update_cache. The ops
+    # ship in the executorch 1.6.0 wheel; skipping the import makes
+    # load_method fail and looks like a missing kernel.
+    from executorch.extension.llm.custom_ops import custom_ops  # noqa: F401
+    from executorch.kernels import quantized  # noqa: F401
     from executorch.runtime import Runtime
     rt = Runtime.get()
     prog = rt.load_program(path)

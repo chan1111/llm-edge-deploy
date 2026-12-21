@@ -19,7 +19,7 @@
       "batch",
       "seq"
     ],
-    "rope": "real-valued cos/sin monkeypatch (export/onnx/rescue_r1_rope.py)",
+    "rope": "real-valued RoPE export adaptation (export/onnx/export_r1_real_rope.py)",
     "max_seq_len": null
   },
   "versions": {
@@ -115,7 +115,7 @@
     "top1_last_position_ort": 27286,
     "top1_last_position_hf_ref": 27286
   },
-  "accuracy_note": "Single 13-token prompt; perplexity not measured in this workstream (workstream A owns the fixed prompt set).",
+  "accuracy_note": "Accuracy here is the 13-token check in this file; perplexity was not measured for the real-valued RoPE export adaptation (export/onnx/export_r1_real_rope.py).",
   "export_seconds": 213.57,
   "equivalence": {
     "rope_unit_max_abs_diff_q": 4.76837158203125e-07,
@@ -132,7 +132,7 @@
     "block_lines_incl_docstrings_blanks": 41,
     "nonempty_noncomment_lines": 31,
     "files_touched": [
-      "export/onnx/rescue_r1_rope.py (new; monkeypatch only)"
+      "export/onnx/export_r1_real_rope.py (real-valued RoPE export adaptation)"
     ],
     "upstream_files_modified": 0,
     "what_changed": "2 replacement functions (rotary forward + apply_rotary_emb) + 2 monkeypatch assignment lines",

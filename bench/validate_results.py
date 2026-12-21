@@ -1,16 +1,17 @@
 """CI/Makefile gate over bench/results_schema.py, with a legacy baseline.
 
-Why this exists: the raw validator (`python bench/results_schema.py
-results/`) reports 9 errors on the Phase 0-4 files -- every
-runnable-artifact result is missing `accuracy` (workstream A has not
-landed yet). Wiring that straight into CI would make CI permanently red,
-and a permanently red CI gets ignored, which defeats the schema.
+Why this exists: a result may leave latency or accuracy null only when
+it says why. Silence is a schema error. The allowlist below is for
+old files that still have a known error. It is empty: Phase 0–4
+files now carry ``accuracy_note`` (measured later, or explicitly
+not measured). Do not grow the list to hide a new file.
 
 So this gate uses a ratchet instead:
 
-- The 9 known legacy errors are allowlisted below, per file, by exact
-  error text. They are printed on every run (not hidden), but do not
-  fail the gate.
+- Known legacy errors still present are allowlisted below, per file,
+  by exact error text. They are printed on every run (not hidden),
+  but do not fail the gate. The list holds only files that still
+  raise that error.
 - ANY other error fails: a new result file with a schema error, a new
   error appearing in an allowlisted file, or an allowlisted error whose
   text changes.
@@ -20,9 +21,9 @@ So this gate uses a ratchet instead:
 - Warnings never fail (legacy field names, aggregate Phase 5 files);
   they are counted and shown by the raw validator.
 
-When workstream A fills in accuracy, entries come off this list one by
-one until it is empty and this file can be deleted in favour of calling
-results_schema.py directly.
+Keep this gate after BASELINE is empty. An empty allowlist still fails
+new errors; a leftover entry still fails as stale. Do not delete the
+gate in favour of calling results_schema.py directly.
 
 Usage:
     python bench/validate_results.py            # gate over results/
@@ -44,20 +45,15 @@ ACCURACY_ABSENT = ("accuracy absent with no accuracy_note "
                    "(document the gap or measure it)")
 
 # filename -> exact error texts tolerated for that legacy file.
-# All nine are the same gap: accuracy was never measured in Phases 0-4.
+# Only files that still raise ACCURACY_ABSENT belong here. Phase 6
+# measured some configs in results/phase6-*.json; a partition file that
+# documents its gap with accuracy=null plus accuracy_note is not listed.
 # Do not add entries for new files -- fix the file instead (measure it,
 # or set "accuracy": null with an "accuracy_note" explaining why not).
-BASELINE: dict[str, list[str]] = {
-    "phase0-executorch-qwen3-0_6b-bf16.json": [ACCURACY_ABSENT],
-    "phase0-executorch-qwen3-1_7b-bf16.json": [ACCURACY_ABSENT],
-    "phase0-onnx-qwen3-0_6b-fp32.json": [ACCURACY_ABSENT],
-    "phase1-executorch-qwen3-0_6b-8da4w.json": [ACCURACY_ABSENT],
-    "phase2-executorch-mobilellm-r1-950m-8da4w.json": [ACCURACY_ABSENT],
-    "phase2-executorch-mobilellm-r1-950m-bf16.json": [ACCURACY_ABSENT],
-    "phase3-mobilemoe-s-pte-official.json": [ACCURACY_ABSENT],
-    "phase4-executorch-mobilellm-r2-2p5b-8da4w.json": [ACCURACY_ABSENT],
-    "phase4-executorch-mobilellm-r2-2p5b-bf16.json": [ACCURACY_ABSENT],
-}
+# Empty on purpose. Phase 0–4 partition files now carry accuracy_note
+# (or a later file's measurement). Do not re-add an entry to hide a
+# new gap; fix the result file.
+BASELINE: dict[str, list[str]] = {}
 
 
 def gate(reports: list[dict], baseline: dict[str, list[str]]) -> tuple[list[str], list[str]]:

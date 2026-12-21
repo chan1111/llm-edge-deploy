@@ -1,8 +1,10 @@
+> **更正（2026-12-21）**：本檔是 2026-12-17 的實驗紀錄。ExecuTorch XNNPACK 的 latency 與精度已由 Phase 6 在 x86 量測（相對數字、爭用主機，不是手機數字）；`llama::custom_sdpa` 與 `update_cache` 在 executorch 1.6.0 wheel 內。見 `docs/experiments/phase6-latency-accuracy-pareto.md`。QNN 仍是 SM8750 compile_only，沒有 NPU latency。LiteRT-LM 與 llama.cpp 的數字維持原文。後續更正見 `README.md` 與 `docs/ERRATA.md`。
+
 # Phase 5: LiteRT-LM + QNN + llama.cpp — 量化矩陣與 2026 小模型
 
-日期：2026-12-17。設計：`docs/phase5-design.zh-TW.md`（Chan 授權 A+C、SM8750、
-RunPod 硬上限 US$6；後擴大模型與量化矩陣、加 llama.cpp 臂）。
-不做 D 臂（LiteRT NPU AOT）。產出只在本機，未 push、README 未動，等 Chan review。
+日期：2026-12-17。設計：`docs/phase5-design.zh-TW.md`。
+RunPod 硬上限 US$6；後來擴大模型與量化矩陣，並加了 llama.cpp。
+不做 LiteRT NPU AOT。紀錄與 `results/phase5-*.json` 在這個 repo 裡。
 
 ## 思考
 
@@ -173,8 +175,8 @@ tg128 17.28、exact 2/8、prefix 0.565。hybrid 架構在 llama.cpp
 
 | 路線 | 量化（權重/activation/校準） | 體積 | 覆蓋率 | 速度（host CPU） | 精度 prefix |
 |---|---|---|---|---|---|
-| ET XNNPACK bf16（Phase 0） | bf16 / bf16 / 無 | 1.19GB | 22.6%（226 子圖，matmul 全掉回） | 未測 | 未測 |
-| ET XNNPACK 8da4w（Phase 1） | int4 block / int8 dynamic / 無 | 407MB | 56.7% | 未測 | 未測 |
+| ET XNNPACK bf16（Phase 0） | bf16 / bf16 / 無 | 1.19GB | 22.6%（226 子圖，matmul 全掉回） | Phase 6 舊 artifact：674.6 ms/token（RoPE 參數錯誤，不代表 Qwen3-bf16 品質；爭用 x86） | 舊 artifact 數值錯誤，見 Phase 6 |
+| ET XNNPACK 8da4w（Phase 1） | int4 block / int8 dynamic / 無 | 407MB | 56.7% | Phase 6 修好 params：g32 17.5 ms/token、g128 15.7 ms/token（爭用 x86，另一台 host） | perplexity g32 +5.4%、g128 +48.8%（Phase 6，不是 prefix） |
 | ONNX int8（Phase 0/1） | int8 / fp32 / 無 | 601MB | CPU EP 定義使然 | 無加速（fp32 forward 0.337s seq7） | 1.7B top-1 改變 |
 | LiteRT dynamic_wi8 | int8 / fp32 dynamic / 無 | 622MB | delegate 內部不可見 | decode 9.63 | 0.605 |
 | LiteRT dynamic_wi4b32 | int4 block32 / fp32 dynamic / 無 | 344MB | 同上 | decode 9.93 | 0.512 |
@@ -183,6 +185,17 @@ tg128 17.28、exact 2/8、prefix 0.565。hybrid 架構在 llama.cpp
 | llama.cpp Q8_0 | int8 / fp / 無 | 805MB | N/A（手寫 kernel） | tg 18.23 | 0.913 |
 | llama.cpp Q4_K_M | 混合 4/6-bit / fp / 無 | 484MB | N/A | tg 36.74 | 0.482 |
 | llama.cpp Q4_0 | int4 均勻 / fp / 無 | 469MB | N/A | tg 49.36 | 0.465 |
+
+ET XNNPACK 兩列的速度與精度指向 Phase 6，體積與覆蓋率仍是 Phase 0/1 原文。
+`llama::custom_sdpa` 與 `update_cache` 在 executorch 1.6.0 wheel 內，Phase 6
+因而在 x86 上跑了 Qwen3-0.6B。速度是共享主機上的相對值（prompt 128 / gen 64），
+條件與本 phase 的 pod2、threads=8 不同，也不是手機數字，兩套數字分開讀。
+精度是 16 題 teacher-forcing 的 perplexity，不是本表其他列的 8-prompt prefix。
+8da4w 列是修好 RoPE 參數之後的量測：g32 decode 17.5 ms/token、perplexity +5.4%；
+g128 decode 15.7 ms/token、perplexity +48.8%。該列 407MB 仍是 Phase 1 的體積。
+bf16 的 674.6 ms/token 來自 RoPE 參數錯誤的舊 artifact，不代表 Qwen3-bf16 品質。
+QNN 列維持 SM8750 compile_only，沒有 NPU latency。完整表見
+`docs/experiments/phase6-latency-accuracy-pareto.md`。
 
 校準型（QNN PTQ，activation 也量化）與 weight-only/dynamic 型
 不可直接排名精度：前者的精度取決於校準資料與 activation 量化誤差，
@@ -195,8 +208,8 @@ Activation 量化與否是關鍵差異軸，也是 QNN 能上 NPU 的前提。
    decode 9.63→9.93（幾乎不變），prefill 131→91（-31%），
    prefix 0.605→0.512。MiniCPM5-1B 體積 1.11GB→614MB（-45%），
    decode 9.78→9.34，prefill 115→36（-69%，TTFT 2.34→7.23s）。
-   結論：dynamic INT4 在 x86 host 上省體積、不省時間，prefill 還明顯變慢
-   （dequant 成本）；它的價值在手機儲存/記憶體頻寬，不在 host 速度。
+   結論：在這台 x86 host 上，dynamic INT4 省體積，decode 幾乎不變，prefill 變慢
+   （dequant 成本）。手機上的儲存或記憶體頻寬沒有量到。
 2. **Recipe 甜蜜點**：LiteRT 預設 dynamic_wi8 是合理甜蜜點（體積/速度平衡）；
    weight_only_wi8 精度最好（0.795）但 decode 最慢、RSS 爆炸（16.9GB，
    權重在 runtime 展開），不適合 edge。llama.cpp 的甜蜜點是 Q8_0
@@ -217,7 +230,8 @@ Activation 量化與否是關鍵差異軸，也是 QNN 能上 NPU 的前提。
    8da4w 升到 56.7%；QNN 16a4w 圖層級整包 delegate；
    LiteRT dynamic 量化是預設路徑、fp32 none 反而 decode 最慢。
    三條路線一致：加速器快路徑都是量化 kernel，量化是覆蓋前提，
-   不是事後壓縮。
+   不是事後壓縮。ET XNNPACK 的 x86 latency 與精度見 Phase 6，
+   上表已改指向該紀錄，本段只談覆蓋率。
 6. **2026 小模型支援現況**：MiniCPM5（標準 Llama 架構）LiteRT 自製
    export 通（2B INT4 artifact 有零 scale bug）、llama.cpp 自製 GGUF 通、
    QNN 註冊通但 compile RAM 爆。Qwen3.5/LFM3（hybrid）LiteRT 只能預轉、
@@ -225,8 +239,11 @@ Activation 量化與否是關鍵差異軸，也是 QNN 能上 NPU 的前提。
    自製路線的自由度在標準架構上才成立。
 7. **未量測**：QNN 真機 latency/精度、LiteRT/llama.cpp 手機（Arm）數字、
    wikitext perplexity、QNN seq_mse=50 與 0 的精度差、
-   MiniCPM5-2B INT4 修復、ET 8da4w latency（Phase 1 遺留）。
-   以上都不外推、不估計。
+   MiniCPM5-2B INT4 修復。以上都不外推、不估計。
+   ET XNNPACK 的 Qwen3-0.6B latency 與精度已由 Phase 6 量測（executorch
+   1.6.0 wheel 含 `llama::custom_sdpa` 與 `update_cache`），見上表與
+   `docs/experiments/phase6-latency-accuracy-pareto.md`。QNN 仍是
+   SM8750 compile_only，沒有 NPU latency。
 
 ## 花費與收尾
 

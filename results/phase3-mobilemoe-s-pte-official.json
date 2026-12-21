@@ -41,6 +41,8 @@
   },
   "coverage_note": "delegated-node count inside XNNPACK subgraphs is not visible in the .pte; portable kernel calls and subgraph count are from bench/pte_inspect.py",
   "latency": null,
-  "latency_note": "not measured (no Android device)",
-  "conditions": "RunPod community RTX 3090 pod (Xeon Gold 6138 host), executorch 1.6.0, torch 2.15.0+cu132, transformers 4.57.6; ET: max_seq/context 2048, KV cache, sdpa_with_kv_cache, XNNPACK extended_ops, model_class llama3 with converted checkpoint (export/executorch/convert_mobile.py)"
+  "latency_note": "not measured (no Android device); the x86 pip runtime also lacks the torchao kernels this arm64 .pte needs (_shared_embedding_4bit, _linear_8bit_act_4bit_weight).",
+  "accuracy": null,
+  "accuracy_note": "Accuracy was not measured for this official arm64 MobileMoE-S .pte.",
+  "conditions": "Official arm64 INT4 QAT .pte, reproduced byte-identical with export_pte.py from facebook/MobileMoE-S-PTE (see reproduce). Not an export through convert_mobile.py. An earlier conditions string copied the MobileLLM llama3 export line; that was wrong."
 }

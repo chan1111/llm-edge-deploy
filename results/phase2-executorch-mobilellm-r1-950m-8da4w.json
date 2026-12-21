@@ -144,7 +144,9 @@
     }
   },
   "latency": null,
-  "latency_note": "not measured (no Android device; pip runtime lacks llama custom ops)",
+  "latency_note": "This file did not record a latency run, and the previous wording was wrong to blame missing llama custom ops because those kernels register from executorch.extension.llm.custom_ops; the same artifact (file_bytes 614132096) was timed in results/phase6-mobilellm-r1-8da4w_g128.json.",
+  "accuracy": null,
+  "accuracy_note": "Accuracy for this artifact (file_bytes 614132096) is recorded in results/phase6-mobilellm-r1-8da4w_g128.json.",
   "conditions": "RunPod community RTX 3090 pod (Xeon Gold 6138 host), executorch 1.6.0, torch 2.15.0+cu132, transformers 4.57.6; ET: max_seq/context 2048, KV cache, sdpa_with_kv_cache, XNNPACK extended_ops, model_class llama3 with converted checkpoint (export/executorch/convert_mobile.py)",
   "quantization": "8da4w group128 embedding 4,32"
 }

@@ -1,9 +1,11 @@
+> **更正（2026-12-21）**：這是實驗前的設計，實驗已經跑完；正文保留當時的計畫。執行紀錄在 `docs/experiments/phase5-litert-qnn.md`（A+C 已跑，其後擴大模型與量化矩陣並加入 llama.cpp，未做 D 臂）。第 6 節的待決事項是當時的問句。Qwen3-0.6B 的 ExecuTorch XNNPACK latency 與精度已由 Phase 6 在 x86 量測（相對數字、爭用主機，不是手機數字）；`llama::custom_sdpa` 與 `update_cache` 在 executorch 1.6.0 wheel 內。QNN 仍是 SM8750 compile_only，沒有 NPU latency。後續更正見 `README.md` 與 `docs/ERRATA.md`。
+
 # Phase 5 設計：LiteRT-LM 與 QNN 兩臂
 
-狀態：設計稿，可行性已查（2026-12-17），待 Chan 確認後執行
+狀態：實驗前設計稿，可行性已查（2026-12-17）。實驗已執行，正文保留當時的計畫。
 日期：2026-12-17
 前置：Phase 0–4 已完成（ExecuTorch XNNPACK vs ONNX，Qwen3 control +
-Mobile 家族）。已知缺口：latency 與量化精度損失未量測。
+Mobile 家族）。撰寫當時的已知缺口：latency 與量化精度損失未量測。
 
 ## 1. 這一 phase 要回答什麼
 

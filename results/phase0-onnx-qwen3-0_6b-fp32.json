@@ -1,1 +1,19 @@
-{"model":"Qwen/Qwen3-0.6B","route":"onnxruntime-cpu-ep","dtype":"fp32","onnxruntime":"1.32.0","onnx":"1.23.2","total_ops":2440,"delegated_ops":2440,"subgraphs":1,"coverage_pct":100.0,"coverage_note":"CPU EP claims all nodes by construction; not comparable to accelerator delegation. MatMul nodes: 254","fallback_ops":{},"file_bytes":2389662579,"forward_s_median_warm":0.337,"top1_next":15,"conditions":"local CPU, seq len 7, no KV cache, ORT_ENABLE_ALL, 6 forwards"}
+{
+  "model": "Qwen/Qwen3-0.6B",
+  "route": "onnxruntime-cpu-ep",
+  "dtype": "fp32",
+  "onnxruntime": "1.32.0",
+  "onnx": "1.23.2",
+  "total_ops": 2440,
+  "delegated_ops": 2440,
+  "subgraphs": 1,
+  "coverage_pct": 100.0,
+  "coverage_note": "CPU EP claims all nodes by construction; not comparable to accelerator delegation. MatMul nodes: 254",
+  "fallback_ops": {},
+  "file_bytes": 2389662579,
+  "forward_s_median_warm": 0.337,
+  "top1_next": 15,
+  "conditions": "local CPU, seq len 7, no KV cache, ORT_ENABLE_ALL, 6 forwards",
+  "accuracy": null,
+  "accuracy_note": "This file records one next-token id (top1_next=15) at seq 7, not the 16-prompt accuracy. That later measurement is in results/phase6-qwen3-0_6b-onnx-fp32-accuracy.json (top-1 1.0, perplexity delta about 0, 296 positions)."
+}

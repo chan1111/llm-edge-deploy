@@ -1,44 +1,31 @@
-# GitHub Actions CI for llm-edge-deploy -- NOT active where it sits.
+# GitHub Actions CI for llm-edge-deploy.
+# This file is the workflow: .github/workflows/ci.yml.
 #
-# Why this file lives in docs/: Muse's GitHub integration cannot write
-# under .github/workflows/, so Chan has to create the workflow himself.
-# Steps (one time, ~1 minute):
-#   1. On GitHub, open chan1111/llm-edge-deploy -> Actions tab ->
-#      "New workflow" -> "set up a workflow yourself" (or Add file ->
-#      Create new file and type the path .github/workflows/ci.yml).
-#   2. Replace the template contents with everything below the
-#      "--- workflow starts here ---" line (this header comment can be
-#      kept or dropped; it is harmless YAML comments either way).
-#   3. Commit to main. CI then runs on every push and pull request.
-# After that, keep this copy and .github/workflows/ci.yml in sync when
-# either changes (edit both, or delete this copy once CI is live).
+# Job test-validate-charts runs on ubuntu-latest for every push and
+# every pull_request, with permissions.contents set to read:
+#   1. actions/checkout@v4
+#   2. actions/setup-python@v5, Python 3.12
+#   3. pip install matplotlib==3.11.2 pytest==9.2.0
+#      (pins from requirements.lock; not the torch/executorch lock)
+#   4. make test
+#   5. make validate
+#   6. make charts
+#   7. actions/upload-artifact@v4, name "charts", path docs/assets/,
+#      if-no-files-found: error
 #
-# Design decisions:
-# - Schema gate: `make validate` (bench/validate_results.py), NOT the
-#   raw validator. The 9 Phase 0-4 files each have one known error
-#   (accuracy never measured); the raw validator would keep CI
-#   permanently red and therefore ignored. Instead those 9 exact
-#   errors are allowlisted per-file in bench/validate_results.py and
-#   printed on every run; any new error -- in a new file or an old
-#   one -- fails CI, and a stale allowlist entry (file fixed, entry
-#   left behind) also fails, so the allowlist can only shrink. When
-#   workstream A measures accuracy, entries come off until the gate
-#   is just the raw validator. Warnings (legacy field names, the
-#   aggregate Phase 5 files) do not fail CI.
-# - Dependencies: only matplotlib + pytest, pinned to the versions in
-#   requirements.lock. Tests/schema/charts need nothing else; the full
-#   lock (torch, executorch, ...) would make every push install GBs to
-#   exercise none of it. Export reproduction is deliberately not in
-#   CI: it needs gated weights and tens of minutes of CPU.
-# - Charts: generated to prove make_charts.py still runs against the
-#   committed results, and uploaded as an artifact for eyeballing.
-#   CI does not fail on a binary diff vs docs/assets/ -- PNG bytes
-#   vary with font/rendering environment even at a pinned matplotlib,
-#   so a diff check would flake; regenerate locally with `make charts`
-#   and commit when results change.
-# - Python 3.12 to match the local .venv that produced the results.
+# make validate is bench/validate_results.py. BASELINE in that file is
+# empty: latency and accuracy may be null only with an explicit note.
+# Any schema error fails the job. A stale allowlist entry also fails,
+# so the allowlist can only shrink. Warnings (legacy field names,
+# aggregate Phase 5 files) do not fail the job.
 #
-# --- workflow starts here ---
+# Export reproduction is not a step: it needs gated weights and a long
+# CPU run. Charts are generated so the chart scripts still run against
+# the committed results, then uploaded. The job does not diff PNG bytes
+# against docs/assets/; font and rendering changes would flake that
+# check. Regenerate locally with `make charts` and commit when results
+# change. Python 3.12 matches the local environment that produced the
+# results.
 name: CI
 
 on:

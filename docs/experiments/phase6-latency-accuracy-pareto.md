@@ -1,41 +1,45 @@
 # Phase 6: latency / accuracy / 量化 Pareto（升級計畫 B+A+C）
 
+> **更正（2026-12-21）**：Phase 0/1 的 Qwen3 參數不完整是本 repo 的 export 設定勘誤，不是研究發現。「decode 成本隨 context 跳升」已於 2026-12-18 否證。以 `README.md` 與 `docs/ERRATA.md` 為準。
+
 日期：2026-12-17。狀態：Qwen3-0.6B 完成；R1 見文末；R2 ablation 完成。
 環境：本機 x86（4 vCPU 可見、共享 CPU quota 約 1.5 cores、RAM ~8GB）、
 executorch 1.6.0、torch 2.15.0+cpu、transformers 4.57.6、onnxruntime 1.32.0。
 量測條件：warmup 2 + 5 reps median、prompt 128 / gen 64（另註明者除外）；
 主機與其他 Phase 6 工作共用（loadavg 0.5–3.4），絕對 latency 是受污染的
 相對數字，不是手機數字。Accuracy：`bench/prompts.jsonl` 16 題（EN/zh-TW）、
-296 個 teacher-forcing positions、reference = HF fp32。
+reference = HF fp32。Qwen3 是 296 個 teacher-forcing positions；R1 是
+355。不要把 296 套到 R1。
 
-一句話結論：**量化不只是讓 delegate 吃得下圖，是 40 倍 decode 速度差；
-但 group size 選錯（128 vs 32）perplexity 會從 +5% 變 +49%，
-而且 Phase 0/1 的 Qwen3 artifact 本身有 RoPE 設定錯誤、數值一直是錯的，
-是這次 accuracy 量測抓到的。**
+一句話結論：**修正參數後的 8da4w，group size 從 128 改到 32，perplexity 損失從 +49% 降到 +5%。**
+舊 bf16 artifact 的 674.6 ms/token 是設錯 RoPE 的函數。用它除上 8da4w 的約 16 ms/token 得到的「40 倍」不能代表 Qwen3-bf16。
+Phase 0/1 的參數不完整是本 repo 的 export 設定勘誤，見下一節。
 
-## 發現 1：Phase 0/1 Qwen3 artifact 數值錯誤（已修）
+## 勘誤：Phase 0/1 Qwen3 export 參數不完整
 
-舊 params JSON 缺三個欄位，全部吃 ET llama transformer 預設值：
+這是本 repo 的 export 設定錯誤。是勘誤，不是研究發現，也不是面試故事。
+舊 params JSON 缺三個欄位，全部吃 ExecuTorch llama transformer 預設值。
+量測是為了讓這些 artifact 不會被引用成 Qwen3 的品質。
 
-| 欄位 | 舊 artifact（預設） | Qwen3 正確值 |
+| 欄位 | 舊 artifact（ExecuTorch 預設） | Qwen3 正確值 |
 |---|---|---|
 | rope_theta | 10000 | 1,000,000 |
 | use_hf_rope | false（interleaved pair） | true（rotate_half / NeoX） |
 | qk_norm_before_rope | false | true |
 
-證據鏈：舊 bf16 artifact top-1 agreement 57.8%、ppl +291%；
-ONNX fp32 對照組 top-1 100%、logit max|Δ| 4e-5（harness 與 reference
-沒問題，問題在 artifact）。只修 rope_theta + qk_norm 順序：top-1 38.9%
-（更差）；再加 use_hf_rope：70.6%、ppl +48.8%（g128 量化損失，見下）。
-Coverage/latency 數字不受影響（圖形狀相同），但任何引用舊 artifact
-輸出品質的說法都不成立。修好的 params 在
-`export/executorch/qwen3_0_6b_params.json`，export config 也入 repo
-（`qwen3_0_6b_xnnpack_8da4w.yaml`），reproduce 缺口補上。
-另外舊 artifact KV cache 只有 128（max_seq 預設），prompt 512 的
-decode 數字（83 ms/token）是 cache 溢出的假象；新 config 設 2048。
-
-教訓（面試可講）：export 成功、coverage 好看、甚至能 generate 出
-像樣的 token，都不保證數值正確；沒有 reference 比對的部署是盲的。
+證據鏈：舊 bf16 artifact top-1 agreement 57.8%、ppl +290.6%
+（`results/phase6-qwen3-0_6b-bf16-legacy-artifact.json`）；
+ONNX fp32 對照組 top-1 100%（同一 296 positions）。只補 rope_theta 與
+qk_norm 順序的那次，筆記寫過 top-1 38.9%，但沒有寫進 `results/`，不要當存檔數字引用。
+再補 `use_hf_rope` 之後的 g128 在
+`results/phase6-qwen3-0_6b-8da4w_g128.json`：top-1 70.6%、ppl +48.8%。
+覆蓋率是圖形狀，不受這三個欄位影響。
+舊 artifact 的 latency 是錯函數的速度，不是 Qwen3-bf16 的速度。
+補完的 params 在 `export/executorch/qwen3_0_6b_params.json`，
+8da4w YAML 在 `export/executorch/qwen3_0_6b_xnnpack_8da4w.yaml`。
+`make reproduce` 仍然不會呼叫 `export_llm`。
+Phase 6 當時把舊 artifact 的 KV cache 記成預設 128；Phase 0 JSON 的
+`conditions` 寫 max_seq 2048。兩筆衝突，不要引用那個 cache 長度。
 
 ## 發現 2：latency（Qwen3-0.6B，x86 相對數字）
 
@@ -47,8 +51,9 @@ decode 數字（83 ms/token）是 cache 溢出的假象；新 config 設 2048。
 | 8da4w g128 | 489 ms | 15.7 ms/tok | 63.8 | 408 MB | 1.32 GB |
 | 8da4w g256 | 493 ms | 16.6 ms/tok | 60 | 403 MB | — |
 
-bf16 的 matmul 全部掉回 portable kernel，decode 比 8da4w 慢約 40 倍。
-這把 Phase 1 的「量化是 delegate 門票」從 coverage 數字變成速度數字。
+表上的 bf16 列是設錯 RoPE 的舊 artifact：matmul 沒被委派，decode 674.6 ms/token。
+修正參數後的 bf16 沒有重匯成功（本機 OOM），所以沒有 Qwen3-bf16 對 8da4w 的速度倍數。
+同一函數上比得了的是下面各 group 的 8da4w。bf16 圖上 matmul 沒被委派，這件事仍在 Phase 0 的覆蓋率裡。
 Thread sweep（OMP_NUM_THREADS 1/2/4）：decode 20.1/19.6/19.2 ms，
 幾乎不 scaling——共享 CPU quota 約 1.5 cores 且 env 可能沒傳到
 XNNPACK threadpool，這組數字只能說「在此主機上量不到 scaling」，
@@ -97,13 +102,19 @@ forward 補上兩個 elementwise op（partition 成本約 2 nodes），
 或等上游；full-model ppl 149.5 絕對值偏高（prompt set/模型特性），
 相對 ablation 才是主張。腳本：`bench/r2_ablation.py`。
 
-## 發現 5：decode 成本隨 context 跳升（profiling 線索）
+## 已否證：decode 成本隨 context 跳升
 
-Qwen3 8da4w g128 decode：prompt 128 → 15.7 ms/token、256 → 20.8、
-512 → 82.0。256 到 512 之間跳 4 倍，attention FLOPs 本身解釋不了
-（sdpa 占比小），嫌疑是 custom_sdpa / update_cache 在某個 cache
-尺寸後走慢路徑（全 cache copy 或 fallback）。未定位到 kernel 層，
-記錄為待查 profiling 問題；TTFT 則正常 scaling（489/1204/2990 ms）。
+> **已否證（2026-12-18）**：本節不是待查問題。見 `docs/experiments/phase7-decode-context.md`。
+
+當時的 wall-clock（Qwen3 8da4w g128）：prompt 128 → 15.7 ms/token、
+256 → 20.8、512 → 82.0。256 到 512 之間跳 4 倍。
+TTFT 則正常 scaling（489/1204/2990 ms）。
+
+這些數字保留。當時把它讀成 custom_sdpa / update_cache 在某個
+cache 尺寸後走慢路徑，這個讀法不成立。Phase 7：CPU 時間隨 context
+線性成長（斜率 0.104 ms per context token，R²=0.989）。wall-clock
+median 的翻轉是雙峰的主機負載，不是 kernel 門檻。主導的是
+custom_sdpa 讀 fp32 KV cache；update_cache 不是。
 
 ## R1（ET 本機重新 export + latency/accuracy）
 
@@ -115,15 +126,21 @@ g128 artifact 檔案大小與 Phase 2 pod export 逐 byte 相同
 |---|---|---|---|---|---|
 | 8da4w g128 | 614 MB | 619 ms | 18.1 ms/tok（55.3 tok/s） | 38.0% | +296.7% |
 | 8da4w g32 | 659 MB | 725 ms | 19.8 ms/tok（50.4 tok/s） | 52.7% | +92.6% |
-| ONNX fp32（救援版） | 3.80 GB | 586 ms（13 tok） | 無 KV cache | **100%** | **~0%** |
+| real-valued RoPE 的 fp32 ONNX 圖 | 3.80 GB | 586 ms（13 tok） | 無 KV cache | 13/13（這一個 prompt） | 未測 |
+
+欄位註：最後一列是 export 適應後的 fp32 圖，沒有 KV cache，
+不與同表的 ExecuTorch 8da4w .pte 比部署。586 ms 是 13-token forward。
+top-1 13/13 與 perplexity「未測」來自 `results/phase6-onnx-rescue-r1.json`
+（`perplexity` 是 null）。不要把它寫成 16 題上的 100% 或 perplexity 約 0。
+紀錄在 `docs/experiments/phase6-onnx-real-rope.md`。
 
 結論句：**同樣的 8da4w，R1 的量化損失比 Qwen3 大一個量級**
-（g32 仍 +93% ppl vs Qwen3 +5%），Pareto winner 的方向（g32）
-成立但幅度完全不同——group size 不能跨模型抄。ONNX 救援版
-top-1 100% 證明 reference/harness 無誤，損失在 ET 量化/artifact 側；
-下一步該查 embedding 4bit（128k vocab tied head）與 activation
-量化哪個是主因，未做。Reference ppl 154.8 絕對值偏高（prompt set
-與模型特性），相對 Δ 才是主張。
+（g32 仍 +93% ppl vs Qwen3 +5%）。group size 的方向可以留，幅度不能
+從 Qwen3 抄。這張 ONNX 圖只在一個 13-token prompt 上對過改寫前後的
+HF，不能拿來證明量化損失在 artifact 側。
+Phase 7 的 fake-quant 模擬後來把主因指到 MLP `down_proj`，不是
+embedding；那仍是模擬，沒有新的 `.pte`。Reference ppl 154.8 絕對值
+偏高，相對 Δ 才是主張。R1 這張表是 355 positions，不是上面 Qwen3 的 296。
 
 ## 未完成與原因
 
