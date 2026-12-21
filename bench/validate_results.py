@@ -1,34 +1,11 @@
-"""CI/Makefile gate over bench/results_schema.py, with a legacy baseline.
+"""Schema gate for results/.
 
-Why this exists: a result may leave latency or accuracy null only when
-it says why. Silence is a schema error. The allowlist below is for
-old files that still have a known error. It is empty: Phase 0–4
-files now carry ``accuracy_note`` (measured later, or explicitly
-not measured). Do not grow the list to hide a new file.
+Latency and accuracy may be null only with a note. BASELINE allowlists
+known errors by exact text and may only shrink. It is empty. A new
+error fails. A leftover allowlist entry fails. Warnings do not.
 
-So this gate uses a ratchet instead:
-
-- Known legacy errors still present are allowlisted below, per file,
-  by exact error text. They are printed on every run (not hidden),
-  but do not fail the gate. The list holds only files that still
-  raise that error.
-- ANY other error fails: a new result file with a schema error, a new
-  error appearing in an allowlisted file, or an allowlisted error whose
-  text changes.
-- A stale allowlist entry also fails: if an allowlisted file is fixed
-  (accuracy measured / documented) or removed, delete its entry here in
-  the same change. The allowlist may only shrink.
-- Warnings never fail (legacy field names, aggregate Phase 5 files);
-  they are counted and shown by the raw validator.
-
-Keep this gate after BASELINE is empty. An empty allowlist still fails
-new errors; a leftover entry still fails as stale. Do not delete the
-gate in favour of calling results_schema.py directly.
-
-Usage:
-    python bench/validate_results.py            # gate over results/
-    python bench/validate_results.py --strict   # no allowlist (raw audit)
-Exit code 0 = gate passes, 1 = new/stale schema errors.
+    python bench/validate_results.py
+    python bench/validate_results.py --strict
 """
 
 from __future__ import annotations

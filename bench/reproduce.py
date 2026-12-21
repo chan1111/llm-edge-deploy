@@ -3,8 +3,7 @@
     make reproduce MODEL=qwen3-0.6b ROUTE=onnx
     make reproduce MODEL=mobilellm-r1-950m ROUTE=executorch-8da4w DRY_RUN=1
 
-What "reproduce" should mean (docs/UPGRADE_PLAN.md criterion 5): rerun
-the export and regenerate a result JSON that passes schema validation.
+What reproduce should mean: rerun the export and write a result JSON.
 Today NO route fully does that. make reproduce runs an export script
 only for Qwen3-0.6B -> ONNX (export/onnx/export_qwen3.py). It does not
 invoke export_llm, including where a YAML is already checked in
@@ -96,8 +95,8 @@ MISSING: dict[tuple[str, str], list[str]] = {
         "gated weights must already be in models/hf/MobileLLM-R2-2.5B "
         "(FAIR NC; this script will not download them)",
         "export is heavy (8da4w took ~39 min on pod CPU); run it "
-        "deliberately, and note the known embedding-norm/soft-cap drop "
-        "in docs/experiments/phase4-mobilellm-r2.md",
+        "deliberately; the exported program drops the embedding norm "
+        "and the logit soft cap",
     ],
     ("mobilellm-r2-2.5b", "executorch-8da4w"): [
         "export_llm YAML config not checked in (only the example in "
@@ -106,14 +105,14 @@ MISSING: dict[tuple[str, str], list[str]] = {
         "gated weights must already be in models/hf/MobileLLM-R2-2.5B "
         "(FAIR NC; this script will not download them)",
         "export is heavy (~39 min on pod CPU); run it deliberately, "
-        "and note the known embedding-norm/soft-cap drop in "
-        "docs/experiments/phase4-mobilellm-r2.md",
+        "and the exported program drops the embedding norm and the "
+        "logit soft cap",
     ],
     ("mobilemoe-s", "executorch"): [
         "official export_pte.py ships inside the gated "
         "facebook/MobileMoE-S-PTE download, not in this repo; "
         "reproduction was verified byte-identical on 2026-12-17 "
-        "(docs/experiments/phase3-mobilemoe.md) but is not wired here",
+        "but is not wired here",
     ],
 }
 
@@ -124,16 +123,13 @@ KNOWN_FAILURES = {
     ("mobilellm-r1-950m", "onnx"): "unmodified ONNX export failed "
         "(results/phase2-onnx-mobilellm-r1-950m.json, complex RoPE); "
         "the real-valued RoPE export adaptation is checked in at "
-        "export/onnx/export_r1_real_rope.py "
-        "(shim: export/onnx/rescue_r1_rope.py); make reproduce does "
+        "export/onnx/export_r1_real_rope.py; make reproduce does "
         "not run it because it needs gated weights and does not write "
         "a schema-v1 result JSON",
-    ("mobilellm-r2-2.5b", "onnx"): "both exporters failed in Phase 4; "
-        "attempt script not checked in -- see "
-        "docs/experiments/phase4-mobilellm-r2.md",
-    ("mobilemoe-s", "onnx"): "both exporters failed in Phase 3 "
-        "(data-dependent expert routing); attempt script not checked "
-        "in -- see docs/experiments/phase3-mobilemoe.md",
+    ("mobilellm-r2-2.5b", "onnx"): "both exporters failed; "
+        "attempt script not checked in",
+    ("mobilemoe-s", "onnx"): "both exporters failed "
+        "(data-dependent expert routing); attempt script not checked in",
 }
 
 CAVEAT = ("note: this target does not regenerate a schema-v1 result "
