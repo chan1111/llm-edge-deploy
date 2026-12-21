@@ -1,31 +1,5 @@
-# GitHub Actions CI for llm-edge-deploy.
-# This file is the workflow: .github/workflows/ci.yml.
-#
-# Job test-validate-charts runs on ubuntu-latest for every push and
-# every pull_request, with permissions.contents set to read:
-#   1. actions/checkout@v4
-#   2. actions/setup-python@v5, Python 3.12
-#   3. pip install matplotlib==3.11.2 pytest==9.2.0
-#      (pins from requirements.lock; not the torch/executorch lock)
-#   4. make test
-#   5. make validate
-#   6. make charts
-#   7. actions/upload-artifact@v4, name "charts", path docs/assets/,
-#      if-no-files-found: error
-#
-# make validate is bench/validate_results.py. BASELINE in that file is
-# empty: latency and accuracy may be null only with an explicit note.
-# Any schema error fails the job. A stale allowlist entry also fails,
-# so the allowlist can only shrink. Warnings (legacy field names,
-# aggregate Phase 5 files) do not fail the job.
-#
-# Export reproduction is not a step: it needs gated weights and a long
-# CPU run. Charts are generated so the chart scripts still run against
-# the committed results, then uploaded. The job does not diff PNG bytes
-# against docs/assets/; font and rendering changes would flake that
-# check. Regenerate locally with `make charts` and commit when results
-# change. Python 3.12 matches the local environment that produced the
-# results.
+# Tests, schema gate, and chart generation. Python 3.12.
+# Does not diff chart bytes; font rendering would flake that check.
 name: CI
 
 on:

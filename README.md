@@ -3,11 +3,9 @@
 What part of a small language model actually runs on an accelerator
 backend, and which deployment route is doing real work?
 
-The page to quote is [docs/FINDINGS.zh-TW.md](docs/FINDINGS.zh-TW.md).
+The short page is [docs/FINDINGS.zh-TW.md](docs/FINDINGS.zh-TW.md).
 This file is the same conclusions in English. Numbers come from
-`results/*.json`. Lab notes in `docs/experiments/` are dated records;
-[docs/ERRATA.md](docs/ERRATA.md) lists the claims that used to be
-written up as findings and are not.
+`results/*.json`.
 
 x86 speeds are relative. Phase 5 ran on a RunPod host at 8 threads.
 Phase 6 ExecuTorch ran on a different shared host (about 1.5 cores
@@ -25,10 +23,10 @@ linears are delegated and node coverage roughly doubles.
 | MobileLLM-R1-950M | 796/3482 = 22.86% | 2080/3706 = 56.13% |
 | MobileLLM-R2-2.5B | 2340/7708 = 30.36% | 4588/7360 = 62.34%, 516 subgraphs |
 
-The Qwen3 row is graph shape only. Those ExecuTorch files used
-incomplete RoPE params ([E1](docs/ERRATA.md)). The R2 `.pte` drops the
-embedding norm, so that coverage is not a deployable R2. The ablation
-is in section 4.
+The Qwen3 row is graph shape only. Those ExecuTorch files left
+`rope_theta` at 10000, `use_hf_rope` false, and `qk_norm_before_rope`
+false. The R2 `.pte` drops the embedding norm, so that coverage is not
+a deployable R2. The ablation is in section 4.
 `bench/make_charts.py` also draws an analytic FLOPs estimate that
 assumes the remaining compute is `custom_sdpa`: 93.2% (R1) and 94.9%
 (R2) at context 1024. That estimate is not a profile. The R2 figure
@@ -90,18 +88,19 @@ kernel calls. No NPU speed.
 ## 4. Do not deploy these artifacts
 
 - Phase 0/1 Qwen3 ExecuTorch files: RoPE params were left at the
-  llama-transformer defaults. Coverage stands. Quality does not.
-  [E1](docs/ERRATA.md).
+  llama-transformer defaults (`rope_theta` 10000, `use_hf_rope` false,
+  `qk_norm_before_rope` false). Coverage stands. Quality does not.
+  The Phase 0 JSON says `max_seq 2048`; a later note says the KV cache
+  was 128. Those two records disagree.
 - The R2 `.pte`: removing the embedding norm drops top-1 against the
   full HF model to 6.4%. Removing only the logit soft cap keeps top-1
   at 100% and moves perplexity from 149.5 to 446.5.
 - Unmodified MobileLLM and MobileMoE ONNX exports failed (complex RoPE;
   data-dependent MoE routing). The later R1 real-valued RoPE graph is
   fp32, has no KV cache, and was checked on one 13-token prompt.
-  [E3](docs/ERRATA.md).
 - Decode cost versus context is linear in CPU time (0.104 ms per
   context token, R²=0.989). The earlier 4× wall-clock jump was host
-  load. [E4](docs/ERRATA.md).
+  load.
 
 ![Decode cost versus context](docs/assets/phase7_decode_context.svg)
 
@@ -116,10 +115,6 @@ ONNX export only and does not write a schema-v1 result JSON.
 ## Layout
 
 - `docs/FINDINGS.zh-TW.md` — the short version
-- `docs/ERRATA.md` — claims that are not results
-- `docs/DESIGN.zh-TW.md` — the original design
-- `docs/UPGRADE_PLAN.md` — a historical plan
-- `docs/experiments/` — lab notes
 - `export/` — export scripts
 - `bench/` — measurement scripts
 - `results/` — raw JSON, no weights

@@ -4,9 +4,6 @@ Unmodified Hugging Face modeling does not export. The dynamo exporter
 fails on ``aten.unsqueeze`` of the complex RoPE table (``freqs_cis``,
 built with ``torch.polar`` and applied via ``torch.view_as_complex``):
 ONNX has no complex tensor type. The legacy exporter fails separately.
-That failure is still the result for unmodified modeling. See
-docs/ERRATA.md (E3).
-
 This script rewrites that rotation in real arithmetic so the exporter
 has something it can lower. For an interleaved pair (x0, x1) and angle
 a, multiplication by exp(i*a) is
@@ -45,9 +42,6 @@ Weights are gated (FAIR NC): read from the local models/hf/ copy only,
 never written into the repo. Exported .onnx goes to models/phase6_onnx/
 (gitignored via models/ + *.onnx).
 
-``export/onnx/rescue_r1_rope.py`` is a deprecated entry point that runs
-this file. Do not describe the adaptation as a rescue.
-
 Usage:
   .venv/bin/python export/onnx/export_r1_real_rope.py equivalence --dtype float32
   .venv/bin/python export/onnx/export_r1_real_rope.py export      --dtype float32
@@ -74,7 +68,6 @@ PROMPT = "The capital of France is Paris. The capital of Japan is"
 # ---------------------------------------------------------------------------
 # The rewrite. Everything between the markers is the entire model-code cost:
 # two replacement functions + two assignment lines in patch_real_rope().
-# --- REWRITE BEGIN ---
 def _rotary_forward_real(self, x, position_ids):
     """Llama4TextRotaryEmbedding.forward, real-valued.
 
@@ -116,11 +109,8 @@ def patch_real_rope() -> None:
     m.apply_rotary_emb = _apply_rotary_emb_real
 
 
-# --- REWRITE END ---
-
-torch = None  # lazy: the ort stage must not pay torch's RSS (fp32 weights
-# alone are 3.8 GB and this host OOM-killed the first ORT attempt when a
-# second workstream held ~2.4 GB; see docs/experiments/phase6-onnx-real-rope.md)
+torch = None  # lazy: the ort stage must not import torch (fp32 weights
+# alone are ~3.8 GB)
 
 
 def _import_torch():
@@ -130,21 +120,6 @@ def _import_torch():
 
         torch = _t
     return torch
-
-
-def rewrite_line_count() -> dict:
-    """Count the rewrite cost from this file's own markers."""
-    lines = Path(__file__).read_text().splitlines()
-    begin = next(i for i, l in enumerate(lines) if "REWRITE BEGIN" in l)
-    end = next(i for i, l in enumerate(lines) if "REWRITE END" in l)
-    block = lines[begin + 1 : end]
-    code = [l for l in block if l.strip() and not l.strip().startswith("#")]
-    return {
-        "block_lines_incl_docstrings_blanks": len(block),
-        "nonempty_noncomment_lines": len(code),
-        "files_touched": ["export/onnx/export_r1_real_rope.py (monkeypatch only)"],
-        "upstream_files_modified": 0,
-    }
 
 
 def load_model(dtype: str):
@@ -234,7 +209,6 @@ def cmd_equivalence(args) -> dict:
         "top1_agreement_all_positions": (top1_ref == top1_new).float().mean().item(),
         "top1_last_position_ref": int(top1_ref[0, -1]),
         "top1_last_position_patched": int(top1_new[0, -1]),
-        "rewrite": rewrite_line_count(),
     }
 
 

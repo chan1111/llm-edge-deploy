@@ -47,7 +47,7 @@ QNN 是 SM8750 `compile_only`。Qwen3-0.6B 的 16a4w 與 16a8w 各是一個 QnnB
 
 ## 4. 這些數字不要拿去部署
 
-- Phase 0/1 的 Qwen3 ExecuTorch：RoPE 用了預設值。覆蓋率可用，品質不可用。細節在 [ERRATA.md](ERRATA.md)。
+- Phase 0/1 的 Qwen3 ExecuTorch：`rope_theta` 用了 10000（應為 1,000,000）、`use_hf_rope` 為 false（應為 rotate_half）、`qk_norm_before_rope` 為 false（應為 true）。覆蓋率可用，品質不可用。Phase 0 JSON 寫 `max_seq 2048`，後來的筆記寫 KV cache 128，兩筆對不上。
 - R2 的 `.pte`：拿掉 embedding norm 之後，對完整 HF 模型的 top-1 是 6.4%。
 - 未改寫的 MobileLLM / MobileMoE ONNX export 失敗。R1 後來的實數 RoPE 圖是 fp32、無 KV cache、只對過一個 13-token prompt。
 - `make reproduce` 只會跑 Qwen3-0.6B 的 ONNX export，不會重產這些 JSON。
